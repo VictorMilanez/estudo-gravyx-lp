@@ -64,17 +64,48 @@
     startProgress();
 })();
 
+// ── BACKGROUND LIGHT BEAMS ──
+(function () {
+    const lightBeamsContainer = document.querySelector('.light-beams');
+    if (!lightBeamsContainer) return;
+
+    const beams = lightBeamsContainer.querySelectorAll('.beam');
+    const beamData = [
+        { left: '10%', duration: '8s', delay: '0s' },
+        { left: '25%', duration: '12s', delay: '2s' },
+        { left: '40%', duration: '10s', delay: '5s' },
+        { left: '55%', duration: '15s', delay: '1s' },
+        { left: '70%', duration: '9s', delay: '4s' },
+        { left: '85%', duration: '11s', delay: '3s' },
+        { left: '15%', duration: '14s', delay: '6s' },
+        { left: '45%', duration: '7s', delay: '2s' },
+        { left: '65%', duration: '13s', delay: '0s' },
+        { left: '95%', duration: '10s', delay: '7s' },
+    ];
+
+    beams.forEach((beam, index) => {
+        if (beamData[index]) {
+            beam.style.setProperty('left', beamData[index].left);
+            beam.style.setProperty('--duration', beamData[index].duration);
+            beam.style.setProperty('--delay', beamData[index].delay);
+        }
+    });
+})();
+
 
 // ── HACKER COUNTER ANIMATION ──
 const HackerAnimation = (function () {
-    const hackerChars = '0123456789';
+    const HACKER_CHARS = '0123456789';
+    const ANIMATION_DURATION = 1200; // milliseconds
+    const ANIMATION_STEPS = 40;
+    const OBSERVER_THRESHOLD = 0.3;
 
     function animate(el) {
         const target = parseInt(el.dataset.target, 10);
         const prefix = el.dataset.prefix || '';
         const suffix = el.dataset.suffix || '';
-        const duration = 1200;
-        const steps = 40;
+        const duration = ANIMATION_DURATION; // Use constant
+        const steps = ANIMATION_STEPS; // Use constant
         const interval = duration / steps;
         let frame = 0;
 
@@ -90,7 +121,7 @@ const HackerAnimation = (function () {
 
             for (let i = 0; i < display.length; i++) {
                 scrambled += i >= display.length - scrambles
-                    ? hackerChars[Math.floor(Math.random() * hackerChars.length)]
+                    ? HACKER_CHARS[Math.floor(Math.random() * HACKER_CHARS.length)] // Use constant
                     : display[i];
             }
 
@@ -110,7 +141,7 @@ const HackerAnimation = (function () {
                 observer.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.3 });
+    }, { threshold: OBSERVER_THRESHOLD }); // Use constant
 
     function init() {
         document.querySelectorAll('.hacker-num').forEach(el => {
@@ -158,57 +189,78 @@ const HackerAnimation = (function () {
 
 // ── CUSTOM CURSOR (desktop only) ──
 (function () {
-    if (window.innerWidth < 769) return;
+    const DESKTOP_BREAKPOINT = 769; // px
+    if (window.innerWidth < DESKTOP_BREAKPOINT) return;
 
     const ring = document.getElementById('cursor-ring');
     const dot = document.getElementById('cursor-dot');
     const glow = document.getElementById('cursor-glow');
     if (!ring || !dot || !glow) return;
 
-    const SEGMENTS = 18;
-    const LERP_RING = 0.22;
-    const LERP_TRAIL = 0.28;
+    const CURSOR_SEGMENTS = 18;
+    const LERP_FACTOR_RING = 0.22;
+    const LERP_FACTOR_TRAIL = 0.28;
+
+    const SEGMENT_BASE_SIZE_MIN = 4;
+    const SEGMENT_BASE_SIZE_MAX = 12;
+    const SEGMENT_SIZE_DECAY = 0.5;
+
+    const SEGMENT_OPACITY_MIN = 0.15;
+    const SEGMENT_OPACITY_MAX = 0.9;
+    const SEGMENT_OPACITY_DECAY = 0.04;
+
+    const SEGMENT_BG_COLOR_MIN_ALPHA = 0.95;
+    const SEGMENT_BG_COLOR_BASE_ALPHA = 0.65;
+    const SEGMENT_BG_COLOR_ALPHA_INCREMENT = 0.02;
+
+    const ENLARGED_RING_WIDTH = '44px';
+    const ENLARGED_RING_HEIGHT = '44px';
+    const ENLARGED_RING_BORDER_COLOR = 'rgba(211,227,255,1)';
+    const ENLARGED_RING_BOX_SHADOW = '0 0 20px rgba(0,161,255,0.8), inset 0 0 15px rgba(255,255,255,0.5)';
+    const ENLARGED_SIZE_BOOST = 2;
+
+    const DEFAULT_RING_WIDTH = '28px';
+    const DEFAULT_RING_HEIGHT = '28px';
+    const DEFAULT_RING_BORDER_COLOR = 'rgba(0,161,255,0.85)';
+    const DEFAULT_RING_BOX_SHADOW = '0 0 15px rgba(0,161,255,0.6), inset 0 0 10px rgba(0,161,255,0.4)';
+    const DEFAULT_SIZE_BOOST = 0;
+
 
     let rafId;
     let targetX = window.innerWidth / 2;
     let targetY = window.innerHeight / 2;
     let currentX = targetX;
     let currentY = targetY;
-    let sizeBoost = 0;
+    let sizeBoost = DEFAULT_SIZE_BOOST;
 
     const segEls = [];
-    const segX = new Array(SEGMENTS).fill(targetX);
-    const segY = new Array(SEGMENTS).fill(targetY);
+    const segX = new Array(CURSOR_SEGMENTS).fill(targetX);
+    const segY = new Array(CURSOR_SEGMENTS).fill(targetY);
 
     function createSegment(i) {
         const el = document.createElement('div');
-        const baseSize = Math.max(4, 12 - i * 0.5);
-        const opacity = Math.max(0.15, 0.9 - i * 0.04);
-        el.style.cssText = [
-            'pointer-events:none;',
-            'position:fixed;',
-            'top:0; left:0;',
-            'z-index:9997;',
-            `width:${baseSize}px;`,
-            `height:${baseSize}px;`,
-            'border-radius:9999px;',
-            `background:rgba(0,161,255,${Math.min(0.95, 0.65 + 0.02 * (SEGMENTS - i))});`,
-            'box-shadow:0 0 0 2px rgba(0,161,255,0.08),0 0 18px rgba(0,161,255,0.25),inset 0 0 6px rgba(255,255,255,0.06);',
-            `opacity:${opacity};`,
-            'transition:opacity .2s;',
-            'will-change:transform;'
-        ].join('');
+        el.classList.add('cursor-trail-segment'); // Add the new class
+        const baseSize = Math.max(SEGMENT_BASE_SIZE_MIN, SEGMENT_BASE_SIZE_MAX - i * SEGMENT_SIZE_DECAY);
+        const opacity = Math.max(SEGMENT_OPACITY_MIN, SEGMENT_OPACITY_MAX - i * SEGMENT_OPACITY_DECAY);
+
+        // Set dynamic properties as CSS Custom Properties
+        el.style.setProperty('--segment-width', `${baseSize}px`);
+        el.style.setProperty('--segment-height', `${baseSize}px`);
+        el.style.setProperty('--segment-bg', `rgba(0,161,255,${Math.min(SEGMENT_BG_COLOR_MIN_ALPHA, SEGMENT_BG_COLOR_BASE_ALPHA + SEGMENT_BG_COLOR_ALPHA_INCREMENT * (CURSOR_SEGMENTS - i))})`);
+        el.style.setProperty('--segment-box-shadow', `0 0 0 2px rgba(0,161,255,0.08),0 0 18px rgba(0,161,255,0.25),inset 0 0 6px rgba(255,255,255,0.06)`);
+        el.style.setProperty('--segment-opacity', `${opacity}`);
+
         document.body.appendChild(el);
         return el;
     }
 
-    for (let i = 0; i < SEGMENTS; i++) segEls[i] = createSegment(i);
+    for (let i = 0; i < CURSOR_SEGMENTS; i++) segEls[i] = createSegment(i);
 
     function updateSizes() {
-        for (let i = 0; i < SEGMENTS; i++) {
-            const size = Math.max(4, 12 - i * 0.5) + sizeBoost;
-            segEls[i].style.width = size + 'px';
-            segEls[i].style.height = size + 'px';
+        for (let i = 0; i < CURSOR_SEGMENTS; i++) {
+            const size = Math.max(SEGMENT_BASE_SIZE_MIN, SEGMENT_BASE_SIZE_MAX - i * SEGMENT_SIZE_DECAY) + sizeBoost;
+            segEls[i].style.setProperty('--segment-width', `${size}px`);
+            segEls[i].style.setProperty('--segment-height', `${size}px`);
         }
     }
 
@@ -220,7 +272,7 @@ const HackerAnimation = (function () {
         setTranslate(ring, x, y);
         setTranslate(dot, x, y);
         setTranslate(glow, x, y);
-        for (let i = 0; i < SEGMENTS; i++) {
+        for (let i = 0; i < CURSOR_SEGMENTS; i++) {
             segX[i] = x;
             segY[i] = y;
             setTranslate(segEls[i], x, y);
@@ -228,20 +280,20 @@ const HackerAnimation = (function () {
     }
 
     function animate() {
-        currentX += (targetX - currentX) * LERP_RING;
-        currentY += (targetY - currentY) * LERP_RING;
+        currentX += (targetX - currentX) * LERP_FACTOR_RING;
+        currentY += (targetY - currentY) * LERP_FACTOR_RING;
 
         setTranslate(ring, currentX, currentY);
         setTranslate(dot, targetX, targetY);
         setTranslate(glow, currentX, currentY);
 
-        segX[0] += (targetX - segX[0]) * LERP_TRAIL;
-        segY[0] += (targetY - segY[0]) * LERP_TRAIL;
+        segX[0] += (targetX - segX[0]) * LERP_FACTOR_TRAIL;
+        segY[0] += (targetY - segY[0]) * LERP_FACTOR_TRAIL;
         setTranslate(segEls[0], segX[0], segY[0]);
 
-        for (let i = 1; i < SEGMENTS; i++) {
-            segX[i] += (segX[i - 1] - segX[i]) * LERP_TRAIL;
-            segY[i] += (segY[i - 1] - segY[i]) * LERP_TRAIL;
+        for (let i = 1; i < CURSOR_SEGMENTS; i++) {
+            segX[i] += (segX[i - 1] - segX[i]) * LERP_FACTOR_TRAIL;
+            segY[i] += (segY[i - 1] - segY[i]) * LERP_FACTOR_TRAIL;
             setTranslate(segEls[i], segX[i], segY[i]);
         }
 
@@ -256,29 +308,29 @@ const HackerAnimation = (function () {
     }
 
     function show() {
-        ring.style.opacity = '0.9';
+        ring.style.opacity = '0.9'; // This opacity value is still magic, could be a const if needed.
         dot.style.opacity = '1';
         glow.style.opacity = '1';
         segEls.forEach((el, i) => {
-            el.style.opacity = Math.max(0.15, 0.9 - i * 0.04);
+            el.style.setProperty('--segment-opacity', `${Math.max(SEGMENT_OPACITY_MIN, SEGMENT_OPACITY_MAX - i * SEGMENT_OPACITY_DECAY)}`); // Use constant
         });
     }
 
     function enlargeCursor() {
-        ring.style.width = '44px';
-        ring.style.height = '44px';
-        ring.style.borderColor = 'rgba(211,227,255,1)';
-        ring.style.boxShadow = '0 0 20px rgba(0,161,255,0.8), inset 0 0 15px rgba(255,255,255,0.5)';
-        sizeBoost = 2;
+        ring.style.width = ENLARGED_RING_WIDTH;
+        ring.style.height = ENLARGED_RING_HEIGHT;
+        ring.style.borderColor = ENLARGED_RING_BORDER_COLOR;
+        ring.style.boxShadow = ENLARGED_RING_BOX_SHADOW;
+        sizeBoost = ENLARGED_SIZE_BOOST;
         updateSizes();
     }
 
     function resetCursor() {
-        ring.style.width = '28px';
-        ring.style.height = '28px';
-        ring.style.borderColor = 'rgba(0,161,255,0.85)';
-        ring.style.boxShadow = '0 0 15px rgba(0,161,255,0.6), inset 0 0 10px rgba(0,161,255,0.4)';
-        sizeBoost = 0;
+        ring.style.width = DEFAULT_RING_WIDTH;
+        ring.style.height = DEFAULT_RING_HEIGHT;
+        ring.style.borderColor = DEFAULT_RING_BORDER_COLOR;
+        ring.style.boxShadow = DEFAULT_RING_BOX_SHADOW;
+        sizeBoost = DEFAULT_SIZE_BOOST;
         updateSizes();
     }
 
@@ -315,6 +367,12 @@ const HackerAnimation = (function () {
 document.addEventListener('DOMContentLoaded', () => {
     let lastScrollY = window.scrollY;
 
+    const OBSERVER_THRESHOLD_BOTTOM = 0; // Simplificado para 0
+    const OBSERVER_ROOT_MARGIN = '0px'; // Simplificado para '0px'
+    const STAGGER_FACTOR = 4;
+    const STAGGER_DELAY_INCREMENT = 0.07;
+    const STAGGER_DELAY_MAX = 0.21;
+
     const selector = [
         'section h1',
         'section h2',
@@ -341,9 +399,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Atraso escalonado por ordem no DOM
-    elements.forEach((el, i) => {
-        el.style.transitionDelay = `${Math.min(i % 4 * 0.07, 0.21)}s`;
-    });
+    // elements.forEach((el, i) => { // Linha comentada temporariamente
+    //     el.style.transitionDelay = `${Math.min(i % STAGGER_FACTOR * STAGGER_DELAY_INCREMENT, STAGGER_DELAY_MAX)}s`;
+    // });
 
     const observer = new IntersectionObserver((entries) => {
         const scrollingDown = window.scrollY >= lastScrollY;
@@ -364,8 +422,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         lastScrollY = window.scrollY;
     }, {
-        threshold: [0, 0.12],
-        rootMargin: '0px 0px -40px 0px'
+        threshold: [0], // Simplificado para [0]
+        rootMargin: `0px 0px ${OBSERVER_ROOT_MARGIN} 0px`
     });
 
     elements.forEach(el => observer.observe(el));
