@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORDEM — Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --color-bg: #05070A;
+      --color-surface: #0A0E16;
+      --color-surface-2: #161C2C;
+      --color-surface-3: #1E293B;
+      --color-border: rgba(255, 255, 255, 0.10);
+      --color-text: #D3E3FF;
+      --color-text-muted: #8AA3C6;
+      --color-text-dark: #556B8A;
+      --color-warm-dark: #334155;
+      --color-accent: #00A1FF;
+      --color-accent-hover: #D3E3FF;
+      --color-accent-dark: #0040FF;
+      --color-accent-gradient: linear-gradient(135deg, #0040FF 0%, #00A1FF 47%, #D3E3FF 100%);
+      --color-border-warm: rgba(0, 161, 255, 0.25);
+      --color-success: #28C840;
+      --color-info: #22D3EE;
+      --color-warm: #FAF9F5;
+      --font: 'Inter', -apple-system, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── SCANLINES / TEXTURE ─────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: repeating-linear-gradient(0deg,
+          rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px,
+          transparent 1px, transparent 2px);
+    }
+
+    /* ─── TOP NAV ─────────────────────────────────── */
+    .topnav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: rgba(0, 0, 0, 0.85);
+      border-bottom: 1px solid var(--color-border);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 0;
+      z-index: 100;
+      padding: 0 40px;
+    }
+
+    .topnav-logo {
+      padding: 0 20px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--color-text);
+      border-right: 1px solid var(--color-border);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topnav-logo span {
+      color: var(--color-accent);
+    }
+
+    .topnav-badge {
+      margin-left: 12px;
+      padding: 2px 8px;
+      border: 1px solid var(--color-border);
+      font-size: 10px;
+      color: var(--color-text-muted);
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .topnav-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .topnav-links {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      margin-left: auto;
+      border-left: 1px solid var(--color-border);
+    }
+
+    .topnav-link {
+      padding: 0 18px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      border-right: 1px solid var(--color-border);
+      transition: color 0.15s;
+      text-transform: uppercase;
+    }
+
+    .topnav-link:hover {
+      color: var(--color-text);
+    }
+
+    .topnav-cta {
+      padding: 0 20px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      background: var(--color-accent-gradient);
+      color: #000 !important;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: opacity 0.15s;
+    }
+
+    .topnav-cta:hover {
+      opacity: 0.9;
+    }
+
+    /* ─── LAYOUT ──────────────────────────────────── */
+    .main {
+      padding-top: 44px;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    /* ─── HERO ────────────────────────────────────── */
+    .hero {
+      min-height: 320px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 48px 40px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse 60% 80% at 70% 50%,
+          rgba(0, 64, 255, 0.18) 0%,
+          rgba(0, 161, 255, 0.08) 40%,
+          transparent 70%),
+        radial-gradient(ellipse 30% 50% at 70% 50%,
+          rgba(0, 161, 255, 0.25) 0%,
+          transparent 60%);
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.03;
+      background-image: linear-gradient(rgba(255, 255, 255, 1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 1) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero-status .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-success);
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 .dim {
+      background: var(--color-accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 28px;
+      font-family: monospace;
+      border-left: 2px solid var(--color-accent);
+      padding-left: 12px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--color-accent-gradient);
+      color: #000;
+      border: none;
+      padding: 10px 24px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+      padding: 10px 24px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta-item {
+      font-size: 11px;
+      color: var(--color-text-dark);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-meta-item::before {
+      content: '■';
+      color: var(--color-accent);
+      font-size: 7px;
+    }
+
+    /* ─── SECTION ─────────────────────────────────── */
+    .section {
+      padding: 64px 40px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .section-index {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-accent);
+      letter-spacing: 0.1em;
+      font-family: monospace;
+      border: 1px solid var(--color-border-warm);
+      padding: 2px 7px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      text-transform: uppercase;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-left: auto;
+      font-family: monospace;
+    }
+
+    /* ─── COLORS ──────────────────────────────────── */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .color-card {
+      cursor: pointer;
+      transition: transform 0.15s;
+      border: 1px solid var(--color-border);
+    }
+
+    .color-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--color-accent);
+    }
+
+    .color-swatch {
+      height: 64px;
+    }
+
+    .color-info {
+      padding: 8px;
+      background: var(--color-surface-2);
+    }
+
+    .color-hex {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .color-name {
+      font-size: 10px;
+      color: var(--color-text-dark);
+      margin-top: 2px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .accent-strip {
+      display: flex;
+      gap: 0;
+      margin-bottom: 24px;
+      border: 1px solid var(--color-border-warm);
+      overflow: hidden;
+    }
+
+    .accent-block {
+      flex: 1;
+      padding: 20px 14px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .accent-block:hover {
+      opacity: 0.85;
+    }
+
+    .accent-block .hex {
+      font-size: 12px;
+      font-weight: 700;
+      font-family: monospace;
+      color: #000;
+    }
+
+    .accent-block .label {
+      font-size: 10px;
+      color: rgba(0, 0, 0, 0.6);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .accent-block.dark .hex,
+    .accent-block.dark .label {
+      color: var(--color-text);
+    }
+
+    .accent-block.dark .label {
+      color: var(--color-text-muted);
+    }
+
+    /* ─── STATUS COLORS ───────────────────────────── */
+    .status-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border: 1px solid var(--color-border);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: monospace;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* ─── TYPOGRAPHY ──────────────────────────────── */
+    .type-hero {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .type-grid {
+      display: grid;
+      gap: 4px;
+      margin: 24px 0;
+    }
+
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      transition: border-color 0.15s;
+    }
+
+    .type-row:hover {
+      border-color: var(--color-accent);
+    }
+
+    .type-tag {
+      font-size: 10px;
+      font-family: monospace;
+      color: var(--color-accent);
+      width: 44px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .type-px {
+      font-size: 10px;
+      font-family: monospace;
+      color: var(--color-text-dark);
+      width: 36px;
+      flex-shrink: 0;
+    }
+
+    .type-weight {
+      font-size: 10px;
+      font-family: monospace;
+      color: var(--color-text-dark);
+      width: 28px;
+      flex-shrink: 0;
+    }
+
+    .type-sample {
+      font-family: var(--font);
+    }
+
+    .weight-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .weight-chip {
+      padding: 10px 16px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      font-family: var(--font);
+      transition: border-color 0.15s;
+    }
+
+    .weight-chip:hover {
+      border-color: var(--color-accent);
+    }
+
+    .weight-label {
+      font-size: 10px;
+      color: var(--color-text-dark);
+      font-family: monospace;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* ─── SPACING ─────────────────────────────────── */
+    .spacing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spacing-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      transition: border-color 0.15s;
+    }
+
+    .spacing-row:hover {
+      border-color: var(--color-border);
+    }
+
+    .sp-var {
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--color-accent);
+      width: 90px;
+      flex-shrink: 0;
+    }
+
+    .sp-px {
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--color-text-muted);
+      width: 36px;
+      flex-shrink: 0;
+    }
+
+    .sp-bar-wrap {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .sp-bar {
+      height: 100%;
+      background: var(--color-accent);
+      opacity: 0.6;
+    }
+
+    /* ─── RADIUS ──────────────────────────────────── */
+    .radius-grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .radius-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 20px;
+      text-align: center;
+      transition: border-color 0.15s;
+      min-width: 110px;
+    }
+
+    .radius-card:hover {
+      border-color: var(--color-accent);
+    }
+
+    .radius-shape {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border: 1px solid var(--color-accent);
+      background: rgba(249, 115, 22, 0.08);
+    }
+
+    .radius-val {
+      font-size: 13px;
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--color-accent);
+    }
+
+    .radius-name {
+      font-size: 10px;
+      color: var(--color-text-dark);
+      margin-top: 4px;
+      text-transform: uppercase;
+      font-family: monospace;
+      letter-spacing: 0.06em;
+    }
+
+    /* ─── SHADOWS ─────────────────────────────────── */
+    .shadow-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shadow-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      transition: border-color 0.15s;
+      flex-wrap: wrap;
+    }
+
+    .shadow-card:hover {
+      border-color: var(--color-accent);
+    }
+
+    .shadow-preview {
+      width: 60px;
+      height: 36px;
+      background: var(--color-text);
+      flex-shrink: 0;
+    }
+
+    .shadow-name {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: monospace;
+      color: var(--color-accent);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .shadow-code {
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--color-text-dark);
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    /* ─── COMPONENTS ──────────────────────────────── */
+    .comp-stage {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      padding: 40px 32px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .comp-stage-label {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-top: none;
+      border-left: none;
+      font-size: 10px;
+      font-family: monospace;
+      color: var(--color-text-dark);
+      padding: 2px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .comp-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* ─── CODE BLOCKS ─────────────────────────────── */
+    .code-wrap {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-surface-2);
+    }
+
+    .code-lang {
+      font-size: 10px;
+      font-family: monospace;
+      color: var(--color-text-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      font-size: 10px;
+      font-family: monospace;
+      padding: 3px 10px;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    .code-wrap pre {
+      padding: 16px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.8;
+      overflow-x: auto;
+      white-space: pre;
+      color: #a0c4ff;
+    }
+
+    .c {
+      color: #444;
+    }
+
+    /* comment */
+    .k {
+      color: var(--color-accent);
+    }
+
+    /* key/var */
+    .v {
+      color: #86efac;
+    }
+
+    /* value */
+    .s {
+      color: #fcd34d;
+    }
+
+    /* string */
+
+    /* ─── TOKENS SECTION ──────────────────────────── */
+    .tokens-full {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      position: relative;
+    }
+
+    /* ─── QUICKSTART ──────────────────────────────── */
+    .qs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .qs-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 20px;
+      transition: border-color 0.15s;
+    }
+
+    .qs-card:hover {
+      border-color: var(--color-accent);
+    }
+
+    .qs-num {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--color-accent);
+      opacity: 0.3;
+      margin-bottom: 8px;
+      font-family: monospace;
+    }
+
+    .qs-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .qs-desc {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    .qs-desc code {
+      background: rgba(249, 115, 22, 0.1);
+      color: var(--color-accent);
+      padding: 1px 5px;
+      font-size: 11px;
+    }
+
+    /* ─── TOAST ───────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-accent);
+      padding: 10px 20px;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--color-accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transform: translateY(60px);
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .qs-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .topnav-links {
+      display: none;
+    }
+
+    .topnav,
+    .section,
+    .hero {
+      padding-left: 24px !important;
+      padding-right: 24px !important;
+    }
+
+    @media (min-width: 1200px) {
+
+      .topnav,
+      .section,
+      .hero {
+        padding-left: 240px !important;
+        padding-right: 240px !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP NAV -->
+  <header class="topnav">
+    <div class="topnav-logo">
+      Ordem<span>.</span>
+      <div class="topnav-badge">
+        <div class="dot"></div>
+        ENV: DESIGN_SYSTEM
+      </div>
+    </div>
+    <nav class="topnav-links">
+      <a href="#colors" class="topnav-link">Colors</a>
+      <a href="#typography" class="topnav-link">Type</a>
+      <a href="#spacing" class="topnav-link">Space</a>
+      <a href="#components" class="topnav-link">Components</a>
+      <a href="#tokens" class="topnav-link">Tokens</a>
+      <a href="https://axion-agent.aura.build/" target="_blank" class="topnav-cta">→ Live Site</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <div class="main">
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+      <div class="hero-content">
+        <div class="hero-status">
+          <div class="dot"></div>
+          DESIGN SYSTEM // EXTRACTED
+        </div>
+        <h1>DESIGN<br><span class="dim">SYSTEM</span></h1>
+        <p class="hero-sub">
+          Documentação completa extraída —<br>
+          tokens, tipografia, espaçamento e componentes prontos para uso.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="document.getElementById('tokens').scrollIntoView({behavior:'smooth'})">
+            COPY TOKENS →
+          </button>
+          <button class="btn-secondary" onclick="document.getElementById('colors').scrollIntoView({behavior:'smooth'})">
+            VIEW DOCS ⊡
+          </button>
+        </div>
+        <div class="hero-meta">
+          <span class="hero-meta-item">GLOBAL DISTRIBUTED — 13 cores</span>
+          <span class="hero-meta-item">INTER TYPEFACE — 400 / 500</span>
+          <span class="hero-meta-item">4PX BASE UNIT — escala 1–16</span>
+          <span class="hero-meta-item">SUB-10MS LATENCY — dark theme</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     01 — CORES
+══════════════════════════════════════ -->
+    <section class="section" id="colors">
+      <div class="section-header">
+        <span class="section-index">01</span>
+        <h2 class="section-title">Color System</h2>
+        <span class="section-desc">// 13 tokens</span>
+      </div>
+
+      <!-- Accent strip -->
+      <div
+        style="font-size:10px; font-family:monospace; color:var(--color-accent); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">
+        ⚡ Accent / Brand</div>
+      <div class="accent-strip">
+        <div class="accent-block" style="background:#0040FF;" onclick="copyText('#0040FF')">
+          <div class="hex">#0040FF</div>
+          <div class="label">blue-600 · dark</div>
+        </div>
+        <div class="accent-block" style="background:#00A1FF;" onclick="copyText('#00A1FF')">
+          <div class="hex">#00A1FF</div>
+          <div class="label">blue-500 · primary</div>
+        </div>
+        <div class="accent-block" style="background:#D3E3FF;" onclick="copyText('#D3E3FF')">
+          <div class="hex" style="color:#000">#D3E3FF</div>
+          <div class="label" style="color:rgba(0,0,0,0.6)">blue-100 · light</div>
+        </div>
+        <div class="accent-block dark"
+          style="background:var(--color-accent-gradient); border-left:1px solid rgba(255,255,255,0.1);"
+          onclick="copyText('linear-gradient(135deg, #0040FF 0%, #00A1FF 47%, #D3E3FF 100%)')">
+          <div class="hex">GRADIENT</div>
+          <div class="label">full spectrum</div>
+        </div>
+      </div>
+
+      <!-- Paleta de fundos -->
+      <div
+        style="font-size:10px; font-family:monospace; color:var(--color-text-dark); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px; margin-top:24px;">
+        Base / Backgrounds</div>
+      <div class="color-grid">
+        <div class="color-card" onclick="copyText('#05070A')">
+          <div class="color-swatch" style="background:#05070A"></div>
+          <div class="color-info">
+            <div class="color-hex">#05070A</div>
+            <div class="color-name">background</div>
+          </div>
+        </div>
+        <div class="color-card" onclick="copyText('#0A0E16')">
+          <div class="color-swatch" style="background:#0A0E16"></div>
+          <div class="color-info">
+            <div class="color-hex">#0A0E16</div>
+            <div class="color-name">surface</div>
+          </div>
+        </div>
+        <div class="color-card" onclick="copyText('#161C2C')">
+          <div class="color-swatch" style="background:#161C2C"></div>
+          <div class="color-info">
+            <div class="color-hex">#161C2C</div>
+            <div class="color-name">surface-2</div>
+          </div>
+        </div>
+        <div class="color-card" onclick="copyText('#1E293B')">
+          <div class="color-swatch" style="background:#1E293B"></div>
+          <div class="color-info">
+            <div class="color-hex">#1E293B</div>
+            <div class="color-name">surface-3</div>
+          </div>
+        </div>
+        <div class="color-card" onclick="copyText('#334155')">
+          <div class="color-swatch" style="background:#334155"></div>
+          <div class="color-info">
+            <div class="color-hex">#334155</div>
+            <div class="color-name">navy-deep</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paleta de texto -->
+      <div
+        style="font-size:10px; font-family:monospace; color:var(--color-text-dark); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">
+        Text / Foreground</div>
+      <div class="color-grid">
+        <div class="color-card" onclick="copyText('#D3E3FF')">
+          <div class="color-swatch" style="background:#D3E3FF"></div>
+          <div class="color-info">
+            <div class="color-hex" style="color:#111">#D3E3FF</div>
+            <div class="color-name" style="color:#555">text</div>
+          </div>
+        </div>
+        <div class="color-card" onclick="copyText('#8AA3C6')">
+          <div class="color-swatch" style="background:#8AA3C6"></div>
+          <div class="color-info">
+            <div class="color-hex" style="color:#111">#8AA3C6</div>
+            <div class="color-name" style="color:#555">text-muted</div>
+          </div>
+        </div>
+        <div class="color-card" onclick="copyText('#D4D4D4')">
+          <div class="color-swatch" style="background:#D4D4D4"></div>
+          <div class="color-info">
+            <div class="color-hex" style="color:#111">#D4D4D4</div>
+            <div class="color-name" style="color:#555">syntax</div>
+          </div>
+        </div>
+        <div class="color-card" onclick="copyText('#FAF9F5')">
+          <div class="color-swatch" style="background:#FAF9F5"></div>
+          <div class="color-info">
+            <div class="color-hex" style="color:#111">#FAF9F5</div>
+            <div class="color-name" style="color:#555">warm-light</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div
+        style="font-size:10px; font-family:monospace; color:var(--color-text-dark); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">
+        Status / Semantic</div>
+      <div class="status-row">
+        <div class="status-chip" onclick="copyText('#28C840')">
+          <div class="status-dot" style="background:#28C840"></div>
+          <span style="color:#28C840">#28C840 — ONLINE</span>
+        </div>
+        <div class="status-chip" onclick="copyText('#F97316')">
+          <div class="status-dot" style="background:#F97316"></div>
+          <span style="color:#F97316">#F97316 — PROCESSING</span>
+        </div>
+        <div class="status-chip" onclick="copyText('#22D3EE')">
+          <div class="status-dot" style="background:#22D3EE"></div>
+          <span style="color:#22D3EE">#22D3EE — OPTIMAL</span>
+        </div>
+        <div class="status-chip" onclick="copyText('#FF5F57')">
+          <div class="status-dot" style="background:#FF5F57"></div>
+          <span style="color:#FF5F57">#FF5F57 — ERROR</span>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <span class="code-lang">CSS</span>
+          <button class="copy-btn" onclick="copyBlock(this)">COPY</button>
+        </div>
+        <pre><span class="c">/* Color System — Ordem */</span>
+:root {
+  <span class="c">/* backgrounds */</span>
+  <span class="k">--color-bg</span>:           <span class="v">#05070A</span>;
+  <span class="k">--color-surface</span>:      <span class="v">#0A0E16</span>;
+  <span class="k">--color-surface-2</span>:    <span class="v">#161C2C</span>;
+  <span class="k">--color-surface-3</span>:    <span class="v">#1E293B</span>;
+  <span class="k">--color-warm-dark</span>:    <span class="v">#334155</span>;
+
+  <span class="c">/* text */</span>
+  <span class="k">--color-text</span>:         <span class="v">#D3E3FF</span>;
+  <span class="k">--color-text-muted</span>:   <span class="v">#8AA3C6</span>;
+  <span class="k">--color-warm-light</span>:   <span class="v">#FAF9F5</span>;
+
+  <span class="c">/* accent / brand */</span>
+  <span class="k">--color-accent</span>:       <span class="v">#F97316</span>; <span class="c">/* orange-500 — CTA */</span>
+  <span class="k">--color-accent-hover</span>: <span class="v">#FB923C</span>; <span class="c">/* orange-400 */</span>
+  <span class="k">--color-accent-dark</span>:  <span class="v">#EA580C</span>; <span class="c">/* orange-600 */</span>
+
+  <span class="c">/* status */</span>
+  <span class="k">--color-success</span>:      <span class="v">#28C840</span>; <span class="c">/* ONLINE */</span>
+  <span class="k">--color-info</span>:         <span class="v">#22D3EE</span>; <span class="c">/* OPTIMAL */</span>
+  <span class="k">--color-error</span>:        <span class="v">#FF5F57</span>; <span class="c">/* ERROR */</span>
+
+  <span class="c">/* borders */</span>
+  <span class="k">--color-border</span>:       <span class="v">rgba(255, 255, 255, 0.10)</span>;
+  <span class="k">--color-border-warm</span>:  <span class="v">rgba(249, 115, 22, 0.25)</span>;
+}</pre>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     02 — TIPOGRAFIA
+══════════════════════════════════════ -->
+    <section class="section" id="typography">
+      <div class="section-header">
+        <span class="section-index">02</span>
+        <h2 class="section-title">Typography</h2>
+        <span class="section-desc">// Inter · 400 · 500</span>
+      </div>
+
+      <div class="type-hero">Scale <span style="color:#333">With</span> Type</div>
+      <div style="font-size:12px; font-family:monospace; color:var(--color-text-dark); margin-bottom:28px;">
+        'Inter', -apple-system, BlinkMacSystemFont, sans-serif
+      </div>
+
+      <div class="weight-row">
+        <div class="weight-chip">
+          <div class="weight-label">400 — Regular</div>
+          <div style="font-weight:400; font-size:18px">Deploy autonomous agents.</div>
+        </div>
+        <div class="weight-chip">
+          <div class="weight-label">500 — Medium</div>
+          <div style="font-weight:500; font-size:18px">Deploy autonomous agents.</div>
+        </div>
+        <div class="weight-chip">
+          <div class="weight-label">700 — Bold</div>
+          <div style="font-weight:700; font-size:18px">Deploy autonomous agents.</div>
+        </div>
+        <div class="weight-chip">
+          <div class="weight-label">900 — Black</div>
+          <div style="font-weight:900; font-size:18px">SCALE WITH AUTONOMY</div>
+        </div>
+      </div>
+
+      <div class="type-grid">
+        <div class="type-row"><span class="type-tag">XS</span><span class="type-px">11px</span><span
+            class="type-weight">400</span><span class="type-sample" style="font-size:11px">CLUSTER: READY // SYSTEM
+            ONLINE — badges, labels</span></div>
+        <div class="type-row"><span class="type-tag">SM</span><span class="type-px">12px</span><span
+            class="type-weight">500</span><span class="type-sample" style="font-size:12px">GLOBAL DISTRIBUTED
+            INFRASTRUCTURE — nav links, meta</span></div>
+        <div class="type-row"><span class="type-tag">BASE</span><span class="type-px">14px</span><span
+            class="type-weight">400</span><span class="type-sample" style="font-size:14px">Deploy autonomous agents
+            optimized for infrastructure — body</span></div>
+        <div class="type-row"><span class="type-tag">LG</span><span class="type-px">16px</span><span
+            class="type-weight">400</span><span class="type-sample" style="font-size:16px">Open chat · Dismiss · botões
+            text</span></div>
+        <div class="type-row"><span class="type-tag">DISPLAY</span><span class="type-px">72px+</span><span
+            class="type-weight">900</span><span class="type-sample"
+            style="font-size:28px; font-weight:900; letter-spacing:-1px; text-transform:uppercase">SCALE WITH
+            AUTONOMY</span></div>
+      </div>
+
+      <div class="code-wrap" style="margin-top:20px;">
+        <div class="code-header"><span class="code-lang">CSS</span><button class="copy-btn"
+            onclick="copyBlock(this)">COPY</button></div>
+        <pre><span class="c">/* Typography */</span>
+:root {
+  <span class="k">--font</span>: <span class="s">'Inter'</span>, -apple-system, BlinkMacSystemFont, sans-serif;
+  <span class="k">--text-xs</span>:   <span class="v">11px</span>;  <span class="c">/* badges, labels */</span>
+  <span class="k">--text-sm</span>:   <span class="v">12px</span>;  <span class="c">/* nav, meta */</span>
+  <span class="k">--text-base</span>: <span class="v">14px</span>;  <span class="c">/* body */</span>
+  <span class="k">--text-lg</span>:   <span class="v">16px</span>;  <span class="c">/* botões text */</span>
+  <span class="k">--font-normal</span>: <span class="v">400</span>; <span class="k">--font-medium</span>: <span class="v">500</span>;
+  <span class="k">--font-bold</span>:   <span class="v">700</span>; <span class="k">--font-black</span>:  <span class="v">900</span>;
+}</pre>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     03 — ESPAÇAMENTO
+══════════════════════════════════════ -->
+    <section class="section" id="spacing">
+      <div class="section-header">
+        <span class="section-index">03</span>
+        <h2 class="section-title">Spacing</h2>
+        <span class="section-desc">// base unit: 4px</span>
+      </div>
+      <div class="spacing-list">
+        <div class="spacing-row"><span class="sp-var">--space-1</span><span class="sp-px">4px</span>
+          <div class="sp-bar-wrap">
+            <div class="sp-bar" style="width:4px"></div>
+          </div>
+        </div>
+        <div class="spacing-row"><span class="sp-var">--space-2</span><span class="sp-px">8px</span>
+          <div class="sp-bar-wrap">
+            <div class="sp-bar" style="width:8px"></div>
+          </div>
+        </div>
+        <div class="spacing-row"><span class="sp-var">--space-3</span><span class="sp-px">12px</span>
+          <div class="sp-bar-wrap">
+            <div class="sp-bar" style="width:12px"></div>
+          </div>
+        </div>
+        <div class="spacing-row"><span class="sp-var">--space-4</span><span class="sp-px">16px</span>
+          <div class="sp-bar-wrap">
+            <div class="sp-bar" style="width:16px"></div>
+          </div>
+        </div>
+        <div class="spacing-row"><span class="sp-var">--space-5</span><span class="sp-px">20px</span>
+          <div class="sp-bar-wrap">
+            <div class="sp-bar" style="width:20px"></div>
+          </div>
+        </div>
+        <div class="spacing-row"><span class="sp-var">--space-6</span><span class="sp-px">24px</span>
+          <div class="sp-bar-wrap">
+            <div class="sp-bar" style="width:24px"></div>
+          </div>
+        </div>
+        <div class="spacing-row"><span class="sp-var">--space-8</span><span class="sp-px">32px</span>
+          <div class="sp-bar-wrap">
+            <div class="sp-bar" style="width:32px"></div>
+          </div>
+        </div>
+        <div class="spacing-row"><span class="sp-var">--space-12</span><span class="sp-px">48px</span>
+          <div class="sp-bar-wrap">
+            <div class="sp-bar" style="width:48px"></div>
+          </div>
+        </div>
+        <div class="spacing-row"><span class="sp-var">--space-16</span><span class="sp-px">64px</span>
+          <div class="sp-bar-wrap">
+            <div class="sp-bar" style="width:64px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     04 — BORDER RADIUS
+══════════════════════════════════════ -->
+    <section class="section" id="radius">
+      <div class="section-header">
+        <span class="section-index">04</span>
+        <h2 class="section-title">Border Radius</h2>
+        <span class="section-desc">// 5 valores</span>
+      </div>
+      <div class="radius-grid">
+        <div class="radius-card">
+          <div class="radius-shape" style="border-radius:0px"></div>
+          <div class="radius-val">0px</div>
+          <div class="radius-name">sharp</div>
+        </div>
+        <div class="radius-card">
+          <div class="radius-shape" style="border-radius:4px"></div>
+          <div class="radius-val">4px</div>
+          <div class="radius-name">sm · botões</div>
+        </div>
+        <div class="radius-card">
+          <div class="radius-shape" style="border-radius:6px"></div>
+          <div class="radius-val">6px</div>
+          <div class="radius-name">base · chips</div>
+        </div>
+        <div class="radius-card">
+          <div class="radius-shape" style="border-radius:8px"></div>
+          <div class="radius-val">8px</div>
+          <div class="radius-name">md · cards</div>
+        </div>
+        <div class="radius-card">
+          <div class="radius-shape" style="border-radius:12px"></div>
+          <div class="radius-val">12px</div>
+          <div class="radius-name">lg</div>
+        </div>
+        <div class="radius-card">
+          <div class="radius-shape" style="border-radius:14px"></div>
+          <div class="radius-val">14px</div>
+          <div class="radius-name">xl</div>
+        </div>
+        <div class="radius-card">
+          <div class="radius-shape" style="border-radius:9999px"></div>
+          <div class="radius-val">9999px</div>
+          <div class="radius-name">pill · badges</div>
+        </div>
+      </div>
+      <p style="font-size:11px; font-family:monospace; color:var(--color-text-dark); margin-top:8px;">
+        ★ O site prefere cantos retos (0px) nos elementos maiores como hero e nav — o arredondamento é reservado para
+        elementos pequenos.
+      </p>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     05 — SOMBRAS
+══════════════════════════════════════ -->
+    <section class="section" id="shadows">
+      <div class="section-header">
+        <span class="section-index">05</span>
+        <h2 class="section-title">Shadows</h2>
+        <span class="section-desc">// 3 níveis</span>
+      </div>
+      <div class="shadow-list">
+        <div class="shadow-card">
+          <div class="shadow-preview" style="box-shadow:rgba(0,0,0,0.05) 0px 1px 2px 0px"></div>
+          <div>
+            <div class="shadow-name">shadow-sm</div>
+            <div class="shadow-code">rgba(0,0,0,0.05) 0px 1px 2px 0px</div>
+          </div>
+        </div>
+        <div class="shadow-card">
+          <div class="shadow-preview"
+            style="box-shadow:rgba(0,0,0,0.05) 0px 1px 0px 0px,rgba(0,0,0,0.1) 0px 4px 4px 0px,rgba(0,0,0,0.15) 0px 10px 10px 0px,rgba(0,0,0,0.1) 0px -1px 0px 0px inset">
+          </div>
+          <div>
+            <div class="shadow-name">shadow-md</div>
+            <div class="shadow-code">rgba(0,0,0,.05) 0 1px 0, rgba(0,0,0,.1) 0 4px 4px, rgba(0,0,0,.15) 0 10px 10px,
+              rgba(0,0,0,.1) 0 -1px 0 inset</div>
+          </div>
+        </div>
+        <div class="shadow-card">
+          <div class="shadow-preview" style="box-shadow:rgba(0,0,0,0.15) 0px 40px 80px 0px; transform:scale(0.85)">
+          </div>
+          <div>
+            <div class="shadow-name">shadow-lg</div>
+            <div class="shadow-code">rgba(0,0,0,0.15) 0px 40px 80px 0px</div>
+          </div>
+        </div>
+        <div class="shadow-card">
+          <div class="shadow-preview" style="box-shadow:rgba(249,115,22,0.2) 0px 0px 20px 0px; background:#F97316">
+          </div>
+          <div>
+            <div class="shadow-name">shadow-glow</div>
+            <div class="shadow-code">rgba(249,115,22,0.20) 0px 0px 20px 0px — uso: botões accent, hover states</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     06 — COMPONENTES
+══════════════════════════════════════ -->
+    <section class="section" id="components">
+      <div class="section-header">
+        <span class="section-index">06</span>
+        <h2 class="section-title">Components</h2>
+        <span class="section-desc">// botões · badges · inputs</span>
+      </div>
+
+      <!-- BUTTONS -->
+      <div
+        style="font-size:10px; font-family:monospace; color:var(--color-accent); letter-spacing:0.1em; margin-bottom:10px; text-transform:uppercase;">
+        Buttons</div>
+      <div class="comp-stage">
+        <div class="comp-stage-label">preview</div>
+        <div class="comp-row">
+          <button class="btn-primary">INITIALIZE BUILD →</button>
+          <button class="btn-secondary">VIEW DOCUMENTATION ⊡</button>
+          <button
+            style="background:transparent;border:none;color:#D3E3FF;font-family:var(--font);font-size:16px;cursor:pointer;padding:6px;">Open
+            chat</button>
+          <button
+            style="background:transparent;border:none;color:#A6A6A6;font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;padding:6px 12px;border:1px solid rgba(255,255,255,0.1);">Code</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><span class="code-lang">CSS</span><button class="copy-btn"
+            onclick="copyBlock(this)">COPY</button></div>
+        <pre><span class="c">/* Primary CTA */</span>
+.btn-primary {
+  background: <span class="v">#F97316</span>; color: <span class="v">#000</span>;
+  border: none; padding: <span class="v">10px 24px</span>;
+  font-size: <span class="v">12px</span>; font-weight: <span class="v">700</span>; letter-spacing: <span class="v">0.1em</span>; text-transform: <span class="v">uppercase</span>;
+}
+.btn-primary:hover { background: <span class="v">#FB923C</span>; }
+
+<span class="c">/* Secondary */</span>
+.btn-secondary {
+  background: <span class="v">transparent</span>; color: <span class="v">#D3E3FF</span>;
+  border: <span class="v">1px solid rgba(255,255,255,0.10)</span>; padding: <span class="v">10px 24px</span>;
+  font-size: <span class="v">12px</span>; font-weight: <span class="v">600</span>; letter-spacing: <span class="v">0.08em</span>; text-transform: <span class="v">uppercase</span>;
+}
+
+<span class="c">/* Ghost / Tab */</span>
+.btn-ghost {
+  background: <span class="v">transparent</span>; color: <span class="v">#A6A6A6</span>;
+  border: none; padding: <span class="v">6px 12px</span>;
+  font-size: <span class="v">14px</span>; font-weight: <span class="v">500</span>;
+}
+.btn-ghost.active { background: <span class="v">#171717</span>; color: <span class="v">#D3E3FF</span>; }</pre>
+      </div>
+
+      <!-- BADGES / STATUS -->
+      <div
+        style="font-size:10px; font-family:monospace; color:var(--color-accent); letter-spacing:0.1em; margin:28px 0 10px; text-transform:uppercase;">
+        Badges / Status</div>
+      <div class="comp-stage">
+        <div class="comp-stage-label">preview</div>
+        <div class="comp-row">
+          <span
+            style="display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,0.15);padding:3px 10px;font-size:10px;font-family:monospace;letter-spacing:0.08em;">
+            <span style="width:6px;height:6px;border-radius:50%;background:#28C840"></span>
+            ENV: PRODUCTION
+          </span>
+          <span
+            style="display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(249,115,22,0.4);padding:3px 10px;font-size:10px;font-family:monospace;color:#F97316;letter-spacing:0.08em;background:rgba(249,115,22,0.06);">
+            PROCESSING
+          </span>
+          <span
+            style="display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(34,211,238,0.4);padding:3px 10px;font-size:10px;font-family:monospace;color:#22D3EE;letter-spacing:0.08em;">
+            OPTIMAL
+          </span>
+          <span
+            style="display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(40,200,64,0.4);padding:3px 10px;font-size:10px;font-family:monospace;color:#28C840;letter-spacing:0.08em;">
+            ONLINE
+          </span>
+        </div>
+      </div>
+
+      <!-- CARD -->
+      <div
+        style="font-size:10px; font-family:monospace; color:var(--color-accent); letter-spacing:0.1em; margin:28px 0 10px; text-transform:uppercase;">
+        Card / Panel</div>
+      <div class="comp-stage">
+        <div class="comp-stage-label">preview</div>
+        <div
+          style="background:var(--color-surface-2); border:1px solid var(--color-border); padding:20px; max-width:300px;">
+          <div
+            style="font-size:10px;font-family:monospace;color:var(--color-text-dark);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+            SYSTEM_HEALTH</div>
+          <div style="font-size:32px;font-weight:900;letter-spacing:-1px;margin-bottom:12px;">99.99%</div>
+          <div style="font-size:10px;font-family:monospace;color:var(--color-text-dark);margin-bottom:6px;">LOAD STATUS
+          </div>
+          <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:0;overflow:hidden;margin-bottom:10px;">
+            <div style="height:100%;width:30%;background:var(--color-accent)"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-family:monospace;color:var(--color-text-muted)">LATENCY: 12ms</span>
+            <span style="font-size:11px;font-family:monospace;color:var(--color-info)">OPTIMAL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     TOKENS COMPLETO
+══════════════════════════════════════ -->
+    <section class="section" id="tokens">
+      <div class="section-header">
+        <span class="section-index">TK</span>
+        <h2 class="section-title">Design Tokens</h2>
+        <span class="section-desc">// CSS variables completas</span>
+      </div>
+      <div class="tokens-full">
+        <div class="code-header">
+          <span class="code-lang">CSS — COPY ALL</span>
+          <button class="copy-btn" onclick="copyBlock(this)">COPY ALL TOKENS</button>
+        </div>
+        <pre><span class="c">/**
+ * Design System — Ordem / Aura Build
+ * Source: https://axion-agent.aura.build/
+ * Stack: shadcn/ui + Tailwind CSS + Inter
+ * Theme: Dark futuristic SaaS — Feb 2026
+ */</span>
+
+@import url(<span class="s">'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap'</span>);
+
+:root {
+  <span class="c">/* ── COLORS ─────────────────────────── */</span>
+  <span class="k">--color-bg</span>:            <span class="v">#05070A</span>;
+  <span class="k">--color-surface</span>:       <span class="v">#0A0E16</span>;
+  <span class="k">--color-surface-2</span>:     <span class="v">#161C2C</span>;
+  <span class="k">--color-surface-3</span>:     <span class="v">#1E293B</span>;
+  <span class="k">--color-warm-dark</span>:     <span class="v">#334155</span>;
+  <span class="k">--color-text</span>:          <span class="v">#D3E3FF</span>;
+  <span class="k">--color-text-muted</span>:    <span class="v">#8AA3C6</span>;
+  <span class="k">--color-warm-light</span>:    <span class="v">#FAF9F5</span>;
+  <span class="k">--color-syntax-bg</span>:     <span class="v">#1E1E1E</span>;
+  <span class="k">--color-syntax-text</span>:   <span class="v">#D4D4D4</span>;
+
+  <span class="c">/* accent */</span>
+  <span class="k">--color-accent</span>:        <span class="v">#F97316</span>;
+  <span class="k">--color-accent-hover</span>:  <span class="v">#FB923C</span>;
+  <span class="k">--color-accent-dark</span>:   <span class="v">#EA580C</span>;
+
+  <span class="c">/* status */</span>
+  <span class="k">--color-success</span>:       <span class="v">#28C840</span>;
+  <span class="k">--color-info</span>:          <span class="v">#22D3EE</span>;
+  <span class="k">--color-error</span>:         <span class="v">#FF5F57</span>;
+
+  <span class="c">/* borders */</span>
+  <span class="k">--color-border</span>:        <span class="v">rgba(255,255,255,0.10)</span>;
+  <span class="k">--color-border-accent</span>: <span class="v">rgba(249,115,22,0.25)</span>;
+
+  <span class="c">/* ── FONT ────────────────────────────── */</span>
+  <span class="k">--font</span>: <span class="s">'Inter'</span>, -apple-system, BlinkMacSystemFont, sans-serif;
+  <span class="k">--text-xs</span>:    <span class="v">11px</span>;
+  <span class="k">--text-sm</span>:    <span class="v">12px</span>;
+  <span class="k">--text-base</span>:  <span class="v">14px</span>;
+  <span class="k">--text-lg</span>:    <span class="v">16px</span>;
+  <span class="k">--font-normal</span>: <span class="v">400</span>; <span class="k">--font-medium</span>: <span class="v">500</span>;
+  <span class="k">--font-bold</span>:   <span class="v">700</span>; <span class="k">--font-black</span>:  <span class="v">900</span>;
+
+  <span class="c">/* ── SPACING (base: 4px) ─────────────── */</span>
+  <span class="k">--space-1</span>: <span class="v">4px</span>;  <span class="k">--space-2</span>: <span class="v">8px</span>;  <span class="k">--space-3</span>: <span class="v">12px</span>;
+  <span class="k">--space-4</span>: <span class="v">16px</span>; <span class="k">--space-5</span>: <span class="v">20px</span>; <span class="k">--space-6</span>: <span class="v">24px</span>;
+  <span class="k">--space-8</span>: <span class="v">32px</span>; <span class="k">--space-12</span>:<span class="v">48px</span>; <span class="k">--space-16</span>:<span class="v">64px</span>;
+
+  <span class="c">/* ── RADIUS ──────────────────────────── */</span>
+  <span class="k">--radius-sm</span>:   <span class="v">4px</span>;
+  <span class="k">--radius-base</span>: <span class="v">6px</span>;
+  <span class="k">--radius-md</span>:   <span class="v">8px</span>;
+  <span class="k">--radius-lg</span>:   <span class="v">12px</span>;
+  <span class="k">--radius-xl</span>:   <span class="v">14px</span>;
+  <span class="k">--radius-full</span>: <span class="v">9999px</span>;
+
+  <span class="c">/* ── SHADOWS ─────────────────────────── */</span>
+  <span class="k">--shadow-sm</span>: <span class="v">rgba(0,0,0,0.05) 0px 1px 2px 0px</span>;
+  <span class="k">--shadow-md</span>: <span class="v">rgba(0,0,0,.05) 0 1px 0, rgba(0,0,0,.10) 0 4px 4px,
+               rgba(0,0,0,.15) 0 10px 10px, rgba(0,0,0,.10) 0 -1px 0 inset</span>;
+  <span class="k">--shadow-lg</span>: <span class="v">rgba(0,0,0,0.15) 0px 40px 80px 0px</span>;
+  <span class="k">--shadow-glow</span>:<span class="v">rgba(249,115,22,0.20) 0px 0px 20px 0px</span>;
+
+  <span class="c">/* ── TRANSITIONS ─────────────────────── */</span>
+  <span class="k">--ease-fast</span>:   <span class="v">150ms ease</span>;
+  <span class="k">--ease-normal</span>: <span class="v">200ms ease</span>;
+  <span class="k">--ease-slow</span>:   <span class="v">300ms ease</span>;
+}
+
+<span class="c">/* ── BASE ────────────────────────────── */</span>
+body {
+  font-family: var(<span class="k">--font</span>);
+  background: var(<span class="k">--color-bg</span>);
+  color: var(<span class="k">--color-text</span>);
+  font-size: var(<span class="k">--text-base</span>);
+  line-height: <span class="v">1.6</span>;
+}</pre>
+      </div>
+
+      <!-- QUICK START -->
+      <div style="margin-top:32px;">
+        <div
+          style="font-size:10px; font-family:monospace; color:var(--color-accent); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:16px;">
+          // Quick Start</div>
+        <div class="qs-grid">
+          <div class="qs-card">
+            <div class="qs-num">01</div>
+            <div class="qs-title">Import Font</div>
+            <div class="qs-desc">Adicione <code>Inter</code> via Google Fonts com pesos 400, 500, 700 e 900 para cobrir
+              todos os usos do site.</div>
+          </div>
+          <div class="qs-card">
+            <div class="qs-num">02</div>
+            <div class="qs-title">Copy Tokens</div>
+            <div class="qs-desc">Cole o bloco <code>:root { ... }</code> acima no seu CSS global. Todos os tokens
+              estarão disponíveis como variáveis CSS.</div>
+          </div>
+          <div class="qs-card">
+            <div class="qs-num">03</div>
+            <div class="qs-title">Use Accent</div>
+            <div class="qs-desc">Use <code>--color-accent</code> (#F97316) em CTAs e destaques. Use
+              <code>--color-border</code> para todos os dividers e bordas.
+            </div>
+          </div>
+          <div class="qs-card">
+            <div class="qs-num">04</div>
+            <div class="qs-title">Typography</div>
+            <div class="qs-desc">Headings grandes usam <code>font-weight: 900</code>,
+              <code>letter-spacing: -2 a -3px</code> e <code>text-transform: uppercase</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- .main -->
+
+  <div class="toast" id="toast">// COPIED</div>
+
+  <script>
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+      showToast('Copied: ' + text);
+    }
+    function copyBlock(btn) {
+      const code = btn.parentElement.nextElementSibling.innerText;
+      navigator.clipboard.writeText(code);
+      showToast('Code block copied');
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+    // Highlight sidebar on scroll
+    const sections = document.querySelectorAll('.section[id]');
+    const navLinks = document.querySelectorAll('.sidebar-num');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(l => l.classList.remove('active'));
+          const active = document.querySelector('.sidebar-num[href="#' + e.target.id + '"]');
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { threshold: 0.4 });
+    sections.forEach(s => obs.observe(s));
+  </script>
+</body>
+
+</html>

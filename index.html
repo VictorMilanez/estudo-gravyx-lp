@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="O Gravyx é a plataforma que transforma geração de imagens com IA em um processo consistente, escalável e replicável.">
+    <title>Gravyx | A maneira inteligente de criar arte com IA</title>
+    <link rel="stylesheet" href="src/css/styles.css">
+    <link rel="icon" type="image/x-icon" href="src/assets/images/favicon.ico">
+</head>
+
+<body>
+
+    <!-- Custom Cursor (desktop only) -->
+    <div id="cursor-glow" style="pointer-events:none; position:fixed; top:0; left:0; z-index:9997; width:600px; height:600px; background:radial-gradient(circle, rgba(0,161,255,0.18) 0%, rgba(0,161,255,0.05) 30%, transparent 70%); border-radius:50%; transform:translate(-50%,-50%); transition:transform 0.1s ease-out, background 0.3s; opacity:0; will-change:transform, opacity;"></div>
+    <div id="cursor-ring" style="pointer-events:none; position:fixed; top:0; left:0; z-index:9998; width:28px; height:28px; border:1.5px solid rgba(0,161,255,0.9); border-radius:9999px; transform:translate(-50%,-50%) scale(1); box-shadow: 0 0 15px rgba(0,161,255,0.6), inset 0 0 10px rgba(0,161,255,0.4); transition:width 0.2s, height 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.06s, opacity 0.2s; backdrop-filter:blur(2px); opacity:0.9;"></div>
+    <div id="cursor-dot" style="pointer-events:none; position:fixed; top:0; left:0; z-index:9999; width:6px; height:6px; background:rgba(211,227,255,1); border-radius:9999px; transform:translate(-50%,-50%); transition:transform 0.06s, opacity 0.2s; box-shadow: 0 0 15px rgba(255,255,255,0.8); opacity:1;"></div>
+
+    <!-- Background Light Beams -->
+    <div class="light-beams">
+        <div class="beam" style="left: 10%; --duration: 8s; --delay: 0s;"></div>
+        <div class="beam" style="left: 25%; --duration: 12s; --delay: 2s;"></div>
+        <div class="beam" style="left: 40%; --duration: 10s; --delay: 5s;"></div>
+        <div class="beam" style="left: 55%; --duration: 15s; --delay: 1s;"></div>
+        <div class="beam" style="left: 70%; --duration: 9s; --delay: 4s;"></div>
+        <div class="beam" style="left: 85%; --duration: 11s; --delay: 3s;"></div>
+        <div class="beam" style="left: 15%; --duration: 14s; --delay: 6s;"></div>
+        <div class="beam" style="left: 45%; --duration: 7s; --delay: 2s;"></div>
+        <div class="beam" style="left: 65%; --duration: 13s; --delay: 0s;"></div>
+        <div class="beam" style="left: 95%; --duration: 10s; --delay: 7s;"></div>
+    </div>
+
+    <!-- TOP NAV (ORDEM DS) -->
+    <header class="topnav">
+        <a href="#" class="topnav-logo">
+            <img src="src/assets/images/logo.jpg" alt="Gravyx" class="logo-img">
+        </a>
+
+        <button class="mobile-menu-btn" id="mobile-toggle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+
+        <nav class="topnav-links" id="nav-links">
+            <a href="#inicio" class="topnav-link">Início</a>
+            <a href="#resultados" class="topnav-link">Resultados</a>
+            <a href="#precos" class="topnav-link">Preços</a>
+            <a href="#sobre" class="topnav-link">Sobre</a>
+            <a href="#login" class="topnav-login">Login</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <!-- HERO SECTION (ORDEM DS) -->
+        <section class="hero" id="inicio">
+            <div class="video-bg-container">
+                <video id="bg-video" autoplay loop muted playsinline webkit-playsinline preload="auto">
+                    <source src="src/assets/images/video-background-hero.mp4" type="video/mp4">
+                    Seu navegador não suporta vídeos.
+                </video>
+            </div>
+            <div class="hero-grid"></div>
+
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-tag">
+                        <div class="dot"></div> INTELIGÊNCIA ARTIFICIAL
+                    </div>
+                    <h1>A maneira<br>inteligente de criar<br><span>arte com IA.</span></h1>
+                    <p class="hero-sub">O Gravyx é a plataforma que transforma geração de imagens com IA em um processo
+                        consistente, escalável e replicável – para social medias e designers que precisam de resultado,
+                        não
+                        de sorte.</p>
+                    <div class="hero-actions">
+                        <a href="#assinar" class="btn-primary">Quero assinar agora</a>
+                        <div class="hero-social">
+                            <div class="social-avatars">
+                                <div class="avatar-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="9" cy="7" r="4"></circle>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="social-text">Junte-se a <span>+4000</span> criadores</div>
+                        </div>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-value hacker-num" data-target="400" data-prefix="+">+400</div>
+                            <div class="stat-label">Membros Ativos</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value hacker-num" data-target="6" data-prefix="+" data-suffix=" Anos">+6
+                                Anos</div>
+                            <div class="stat-label">De Experiência</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value hacker-num" data-target="550" data-prefix="+">+550</div>
+                            <div class="stat-label">Projetos Criados</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value hacker-num" data-target="2000" data-prefix="+">+2000</div>
+                            <div class="stat-label">Imagens Geradas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fluxo-responsive-wrapper">
+                    <div id="new-fluxo-root" class="new-fluxo-container">
+                        <!-- CONNECTOR LINES -->
+                        <svg class="connectors" viewBox="0 0 1268 819" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <filter id="pulseGlow" x="-150%" y="-150%" width="400%" height="400%">
+                                    <feGaussianBlur stdDeviation="2.8" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                                <path id="cp1" d="M546,169.5 L561,288" fill="none" />
+                                <path id="cp2" d="M447,379.5 L483.5,377" fill="none" />
+                                <path id="cp3" d="M546,589.5 L561,466" fill="none" />
+                                <path id="cp4" d="M663.4,377 L697,377" fill="none" />
+                            </defs>
+                            <line x1="546" y1="169.5" x2="561" y2="288" stroke="white" stroke-width="0.8"
+                                stroke-opacity="0.15" />
+                            <line x1="447" y1="379.5" x2="483.5" y2="377" stroke="white" stroke-width="0.8"
+                                stroke-opacity="0.15" />
+                            <line x1="546" y1="589.5" x2="561" y2="466" stroke="white" stroke-width="0.8"
+                                stroke-opacity="0.15" />
+                            <line x1="663.4" y1="377" x2="697" y2="377" stroke="white" stroke-width="0.8"
+                                stroke-opacity="0.15" />
+                            <circle cx="546" cy="169.5" r="2.5" fill="white" fill-opacity="0.25" />
+                            <circle cx="447" cy="379.5" r="2.5" fill="white" fill-opacity="0.25" />
+                            <circle cx="546" cy="589.5" r="2.5" fill="white" fill-opacity="0.25" />
+                            <circle r="2.2" fill="#00C8FF" filter="url(#pulseGlow)">
+                                <animateMotion dur="1.5s" repeatCount="indefinite" begin="0s">
+                                    <mpath href="#cp1" />
+                                </animateMotion>
+                            </circle>
+                            <circle r="2.2" fill="#00C8FF" filter="url(#pulseGlow)">
+                                <animateMotion dur="0.75s" repeatCount="indefinite" begin="0.3s">
+                                    <mpath href="#cp2" />
+                                </animateMotion>
+                            </circle>
+                            <circle r="2.2" fill="#00C8FF" filter="url(#pulseGlow)">
+                                <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.5s">
+                                    <mpath href="#cp3" />
+                                </animateMotion>
+                            </circle>
+                            <circle r="2.2" fill="#00C8FF" filter="url(#pulseGlow)">
+                                <animateMotion dur="0.6s" repeatCount="indefinite" begin="0.1s">
+                                    <mpath href="#cp4" />
+                                </animateMotion>
+                            </circle>
+                        </svg>
+
+                        <!-- ORB -->
+                        <div class="orb-ring-outer"></div>
+                        <div class="orb-inner">
+                        </div>
+
+                        <!-- CARD: Sua copy aqui -->
+                        <div class="card card-copy">
+                            <div class="card-header orange">
+                                <div class="card-header-left">
+                                    <div class="icon-badge orange">T</div>
+                                    <div class="card-header-text">
+                                        <div class="card-title">Sua copy aqui</div>
+                                        <div class="card-subtitle">Escreva ou cole seu prompt</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="drop-zone">+ Escreva ou cole seu prompt</div>
+                            </div>
+                        </div>
+
+                        <!-- CARD: Sua Logo aqui -->
+                        <div class="card card-logo">
+                            <div class="card-header blue">
+                                <div class="card-header-left">
+                                    <div class="icon-badge blue">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <polyline points="21 15 16 10 5 21"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="card-header-text">
+                                        <div class="card-title">Sua Logo aqui</div>
+                                        <div class="card-subtitle">Coloque seu arquivo aqui</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="drop-zone">+ Arraste ou Clique aqui</div>
+                            </div>
+                        </div>
+
+                        <!-- CARD: Sua Foto aqui -->
+                        <div class="card card-foto">
+                            <div class="card-header blue">
+                                <div class="card-header-left">
+                                    <div class="icon-badge blue">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <polyline points="21 15 16 10 5 21"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="card-header-text">
+                                        <div class="card-title">Sua Foto aqui</div>
+                                        <div class="card-subtitle">Coloque seu arquivo aqui</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="drop-zone">+ Arraste ou Clique aqui</div>
+                            </div>
+                        </div>
+
+                        <!-- RESULTS CARD -->
+                        <div class="result-card">
+                            <div class="result-header">
+                                <div class="result-header-left">
+                                    <div class="icon-badge green">★</div>
+                                    <div>
+                                        <div class="result-title">Resultados</div>
+                                        <div class="result-count">12 Imagens</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="result-image-area">
+                                <div class="carousel-wrap" id="fluxo-carousel">
+                                    <div class="carousel-slide active">
+                                        <img src="src/assets/images/avion_1770912950779_1_1x.webp" alt="Criação 1">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="src/assets/images/avion_1770912924291_1_1x.webp" alt="Criação 2">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="src/assets/images/avion_1770913286088_1_1x.webp" alt="Criação 3">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="src/assets/images/avion_1771950158607_1_1x.webp" alt="Criação 4">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="src/assets/images/group_2_1x.webp" alt="Criação 5">
+                                    </div>
+                                    <div id="fluxo-progress" class="progress-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- THUMBNAIL STRIP -->
+                        <div class="thumb-strip">
+                            <div class="thumb active" data-index="0"><img
+                                    src="src/assets/images/avion_1770912950779_1_1x.webp" alt="Thumb 1"></div>
+                            <div class="thumb" data-index="1"><img src="src/assets/images/avion_1770912924291_1_1x.webp"
+                                    alt="Thumb 2"></div>
+                            <div class="thumb" data-index="2"><img src="src/assets/images/avion_1770913286088_1_1x.webp"
+                                    alt="Thumb 3"></div>
+                            <div class="thumb" data-index="3"><img src="src/assets/images/avion_1771950158607_1_1x.webp"
+                                    alt="Thumb 4"></div>
+                            <div class="thumb" data-index="4"><img src="src/assets/images/group_2_1x.webp"
+                                    alt="Thumb 5"></div>
+                        </div>
+                    </div>
+                </div>
+        </section>
+
+        <!-- PROBLEMA E SOLUÇÃO -->
+        <section class="problem-solution" id="resultados">
+            <div class="container">
+                <div class="problem-grid">
+                    <div class="problem-content">
+                        <div class="hero-tag">
+                            <div class="dot"></div> SISTEMA E MÉTODO
+                        </div>
+                        <h2 class="section-title"><span>Você é bom.</span> Mas a IA não te obedece.</h2>
+                        <p class="section-text">
+                            Você já passou horas tentando criar uma arte com IA e no final nem usou de tão ruim. 
+                            Ajustou o prompt palavra por palavra. E ainda assim o resultado foi diferente. 
+                            <span>Isso não é falta de habilidade é falta de sistema.</span>
+                        </p>
+                    </div>
+
+                    <div class="problem-carousel-wrapper">
+                        <div class="treadmill-container">
+                            <div class="treadmill-track">
+                                <!-- Primeira parte das imagens -->
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/avion_1770998943793_1_1x.webp" alt="Resultado 1"></div>
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/screenshot_2026_02_12_at_13_01_34_1_1x.webp" alt="Resultado 2"></div>
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/screenshot_2026_02_12_at_13_01_54_1_1x.webp" alt="Resultado 3"></div>
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/screenshot_2026_02_12_at_13_02_20_1_1x.webp" alt="Resultado 4"></div>
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/screenshot_2026_02_12_at_13_02_33_1_1x.webp" alt="Resultado 5"></div>
+                                <!-- Duplicata para o loop infinito -->
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/avion_1770998943793_1_1x.webp" alt="Resultado 1"></div>
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/screenshot_2026_02_12_at_13_01_34_1_1x.webp" alt="Resultado 2"></div>
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/screenshot_2026_02_12_at_13_01_54_1_1x.webp" alt="Resultado 3"></div>
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/screenshot_2026_02_12_at_13_02_20_1_1x.webp" alt="Resultado 4"></div>
+                                <div class="treadmill-item"><img src="src/assets/images/resultados/screenshot_2026_02_12_at_13_02_33_1_1x.webp" alt="Resultado 5"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <!-- PROVA SOCIAL -->
+        <section class="testimonials" id="depoimentos">
+            <div class="testimonials-wrapper">
+                <!-- Linha 1: Direita para Esquerda -->
+                <div class="testimonials-row">
+                    <div class="testimonials-track track-left">
+                        <!-- Depoimentos 1-7 -->
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">RA</div>
+                            <div class="testimonial-info">
+                                <div class="name">Renata Alves <span class="stars">★★★★★</span></div>
+                                <div class="text">"fiz 8 artes pro meu cliente em 20 min, ele achou q eu tinha uma equipe kkkk"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">TC</div>
+                            <div class="testimonial-info">
+                                <div class="name">Thiago Costa <span class="stars">★★★★★</span></div>
+                                <div class="text">"testei tudo q é ferramenta de IA e nenhuma chegou perto dessa aqui"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">BM</div>
+                            <div class="testimonial-info">
+                                <div class="name">Bruna Martins <span class="stars">★★★★★</span></div>
+                                <div class="text">"to usando há 3 dias e já faturei mais do que o mês inteiro passado com design"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">GL</div>
+                            <div class="testimonial-info">
+                                <div class="name">Gabriel Lima <span class="stars">★★★★★</span></div>
+                                <div class="text">"a qualidade das imagens é absurda, parece coisa de estúdio profissional"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">FS</div>
+                            <div class="testimonial-info">
+                                <div class="name">Fernanda Silva <span class="stars">★★★★★</span></div>
+                                <div class="text">"comecei a usar ontem e meu feed do instagram já mudou completamente"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">DM</div>
+                            <div class="testimonial-info">
+                                <div class="name">Diego Moreira <span class="stars">★★★★★</span></div>
+                                <div class="text">"meu sócio não acreditou que fui eu que fiz kkk nunca mais volto pro canva"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">JS</div>
+                            <div class="testimonial-info">
+                                <div class="name">Juliana Santos <span class="stars">★★★★★</span></div>
+                                <div class="text">"achei que ia ser complicado mas em 15 min já tava entregando arte pro cliente"</div>
+                            </div>
+                        </div>
+                        <!-- Duplicata para Loop -->
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">RA</div>
+                            <div class="testimonial-info">
+                                <div class="name">Renata Alves <span class="stars">★★★★★</span></div>
+                                <div class="text">"fiz 8 artes pro meu cliente em 20 min, ele achou q eu tinha uma equipe kkkk"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">TC</div>
+                            <div class="testimonial-info">
+                                <div class="name">Thiago Costa <span class="stars">★★★★★</span></div>
+                                <div class="text">"testei tudo q é ferramenta de IA e nenhuma chegou perto dessa aqui"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">BM</div>
+                            <div class="testimonial-info">
+                                <div class="name">Bruna Martins <span class="stars">★★★★★</span></div>
+                                <div class="text">"to usando há 3 dias e já faturei mais do que o mês inteiro passado com design"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">GL</div>
+                            <div class="testimonial-info">
+                                <div class="name">Gabriel Lima <span class="stars">★★★★★</span></div>
+                                <div class="text">"a qualidade das imagens é absurda, parece coisa de estúdio profissional"</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Linha 2: Esquerda para Direita -->
+                <div class="testimonials-row">
+                    <div class="testimonials-track track-right">
+                        <!-- Depoimentos 8-13 -->
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">RP</div>
+                            <div class="testimonial-info">
+                                <div class="name">Rodrigo Pires <span class="stars">★★★★★</span></div>
+                                <div class="text">"dobrei o meu preço por arte e os clientes continuaram comprando, a qualidade justifica"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">MC</div>
+                            <div class="testimonial-info">
+                                <div class="name">Marina Castro <span class="stars">★★★★★</span></div>
+                                <div class="text">"sou empreendedora e nunca soube mexer com design, agora faço minha própria arte"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">PL</div>
+                            <div class="testimonial-info">
+                                <div class="name">Paula Lima <span class="stars">★★★★★</span></div>
+                                <div class="text">"mostrei pro meu marido uma arte que eu mesma fiz e ele perguntou se eu tinha contratado alguém"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">KS</div>
+                            <div class="testimonial-info">
+                                <div class="name">Karina Sousa <span class="stars">★★★★★</span></div>
+                                <div class="text">"peguei 3 clientes novos mostrando o portfólio que montei com o gravyx"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">CO</div>
+                            <div class="testimonial-info">
+                                <div class="name">Carlos Oliveira <span class="stars">★★★★★</span></div>
+                                <div class="text">"meu chefe perguntou se a gente tinha contratado designer novo, eu falei q era eu mesmo kkkk"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">RS</div>
+                            <div class="testimonial-info">
+                                <div class="name">Renata Souza <span class="stars">★★★★★</span></div>
+                                <div class="text">"carrossel que levava 2h pra fazer agora entrego em 20 min, mudou minha vida"</div>
+                            </div>
+                        </div>
+                        <!-- Duplicata para Loop -->
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">RP</div>
+                            <div class="testimonial-info">
+                                <div class="name">Rodrigo Pires <span class="stars">★★★★★</span></div>
+                                <div class="text">"dobrei o meu preço por arte e os clientes continuaram comprando, a qualidade justifica"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">MC</div>
+                            <div class="testimonial-info">
+                                <div class="name">Marina Castro <span class="stars">★★★★★</span></div>
+                                <div class="text">"sou empreendedora e nunca soube mexer com design, agora faço minha própria arte"</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-pill">
+                            <div class="avatar-initials">PL</div>
+                            <div class="testimonial-info">
+                                <div class="name">Paula Lima <span class="stars">★★★★★</span></div>
+                                <div class="text">"mostrei pro meu marido uma arte que eu mesma fiz e ele perguntou se eu tinha contratado alguém"</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <!-- DIFERENCIAIS E FUNCIONALIDADES -->
+        <section class="features" id="sobre">
+            <div class="container">
+                <div class="features-header">
+                    <h2 class="section-title">O Poder de Criação que Você <span>Só Encontra no Gravyx</span></h2>
+                    <p class="section-sub">Onde a inteligência artificial deixa de ser confusa e se torna uma extensão da sua mente criativa.</p>
+                </div>
+
+                <div class="features-grid">
+                    <!-- Card 1 -->
+                    <div class="feature-card">
+                        <div class="loading-bar"></div>
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                        </div>
+                        <h3>Estruturado em Nodes</h3>
+                        <p>Organize sua criação com blocos inteligentes que conectam referência, direção criativa e geração final – tudo de forma visual.</p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="feature-card">
+                        <div class="loading-bar"></div>
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        </div>
+                        <h3>Fluxos Reutilizáveis</h3>
+                        <p>Crie sistemas de identidade visual e processos completos. Não se limite a imagens isoladas; construa um ecossistema visual.</p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="feature-card">
+                        <div class="loading-bar"></div>
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                        </div>
+                        <h3>Escala com Node Gravity</h3>
+                        <p>Condense informações complexas, mantenha uma consistência visual impecável e produza em volume sem perder a direção.</p>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="feature-card">
+                        <div class="loading-bar"></div>
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+                        </div>
+                        <h3>Criação com Método</h3>
+                        <p>Pare de improvisar com prompts soltos. Trabalhe com uma estrutura previsível e organizada para obter resultados consistentes.</p>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div class="feature-card">
+                        <div class="loading-bar"></div>
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                        </div>
+                        <h3>Geração Text-to-Image</h3>
+                        <p>Transforme textos simples em imagens hiper-realistas e artísticas em segundos, explorando possibilidades infinitas.</p>
+                    </div>
+
+                    <!-- Card 6 -->
+                    <div class="feature-card">
+                        <div class="loading-bar"></div>
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                        </div>
+                        <h3>Controle de Estilos</h3>
+                        <p>Mantenha a mesma paleta de cores, iluminação e traços artísticos consistentes em centenas de gerações diferentes.</p>
+                    </div>
+                </div>
+            </div>
+        <!-- PLANOS E PREÇOS -->
+        <section class="pricing" id="precos">
+            <div class="container">
+                <div class="pricing-header">
+                    <div class="hero-tag">
+                        <div class="dot"></div> INVESTIMENTO
+                    </div>
+                    <h2 class="section-title">Escolha o plano ideal <span>para você ou seu time</span></h2>
+                    <p class="section-sub">Comece gratuitamente e escale conforme sua necessidade. Todos os planos incluem acesso à trilha de aprendizado.</p>
+                    
+                    <!-- Toggle Switch -->
+                    <div class="pricing-toggle-wrapper">
+                        <span class="toggle-label active" id="label-monthly">Mensal</span>
+                        <div class="toggle-switch" id="pricing-toggle">
+                            <div class="toggle-dot"></div>
+                        </div>
+                        <span class="toggle-label" id="label-yearly">Anual <span class="discount-badge">(-45%)</span></span>
+                    </div>
+                </div>
+
+                <div class="pricing-grid">
+                    <!-- Plano Starter -->
+                    <div class="pricing-card">
+                        <div class="card-header">
+                            <h3>Starter</h3>
+                            <p>Para quem está começando a criar com IA</p>
+                        </div>
+                        <div class="card-price">
+                            <span class="currency">R$</span>
+                            <span class="price hacker-num" data-target="79" data-monthly="79" data-yearly="43">79</span>
+                            <span class="period">/mês</span>
+                        </div>
+                        <div class="card-info-annual" style="display: none;">Cobrado como R$ 420/ano</div>
+                        <ul class="card-features">
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 1.000 Gerações / ano</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Até 3 projetos ativos</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Biblioteca de referências</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Templates de fluxos simples</li>
+                        </ul>
+                        <a href="#" class="btn-secondary">Começar Agora</a>
+                    </div>
+
+                    <!-- Plano Premium (Popular) -->
+                    <div class="pricing-card popular">
+                        <div class="popular-badge">Mais Popular</div>
+                        <div class="card-header">
+                            <h3>Premium</h3>
+                            <p>Para criativos que buscam uso ilimitado</p>
+                        </div>
+                        <div class="card-price">
+                            <span class="currency">R$</span>
+                            <span class="price hacker-num" data-target="147" data-monthly="147" data-yearly="87">147</span>
+                            <span class="period">/mês</span>
+                        </div>
+                        <div class="card-info-annual" style="display: none;">Cobrado como R$ 990/ano</div>
+                        <ul class="card-features">
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Gerações ilimitadas</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Projetos ilimitados</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Nodes exclusivos</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Suporte prioritário</li>
+                        </ul>
+                        <a href="#" class="btn-primary">Assinar Agora</a>
+                    </div>
+
+                    <!-- Plano Enterprise -->
+                    <div class="pricing-card">
+                        <div class="card-badge-simple">Profissional</div>
+                        <div class="card-header">
+                            <h3>Enterprise</h3>
+                            <p>Soluções customizadas para grandes agências</p>
+                        </div>
+                        <div class="card-price">
+                            <span class="currency">R$</span>
+                            <span class="price hacker-num" data-target="497" data-monthly="497" data-yearly="297">497</span>
+                            <span class="period">/mês</span>
+                        </div>
+                        <div class="card-info-annual" style="display: none;">Cobrado mensalmente</div>
+                        <ul class="card-features">
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Custom Model Training</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> API Access</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Account Manager</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> SLA Garantido</li>
+                        </ul>
+                        <a href="#" class="btn-secondary">Falar com Consultor</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- FAQ / SUPORTE -->
+        <section class="support" id="suporte">
+            <div class="container">
+                <div class="support-card">
+                    <div class="support-content">
+                        <div class="hero-tag">
+                            <div class="dot"></div> ATENDIMENTO
+                        </div>
+                        <h2 class="section-title">Ainda tenho dúvidas <span>sobre a ferramenta!</span></h2>
+                        <p class="support-text">Nossa equipe de especialistas está pronta para te ajudar a escolher o melhor plano ou tirar qualquer dúvida técnica sobre o Gravyx.</p>
+                    </div>
+                    <a href="https://wa.me/seu-numero" target="_blank" class="btn-primary support-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        FALAR COM O SUPORTE
+                        <span class="btn-subtext">(Atendimento Rápido e Seguro!)</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA FINAL -->
+        <section class="final-cta">
+            <div class="final-cta-bg"></div>
+            <div class="container">
+                <div class="final-cta-content">
+                    <h2 class="final-title">Garanta sua vaga agora</h2>
+                    <p class="final-sub">Domine a inteligência artificial e transforme sua velocidade de entrega hoje mesmo.</p>
+                    <a href="#precos" class="btn-primary final-btn">Assinar Agora</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <img src="src/assets/images/logo.jpg" alt="Gravyx" class="logo-img">
+                    <p class="footer-tagline">A maneira inteligente de criar arte com IA.</p>
+                </div>
+                <div class="footer-links-grid">
+                    <div class="footer-column">
+                        <h4>INSTITUCIONAL</h4>
+                        <a href="#sobre">Sobre</a>
+                        <a href="#resultados">Resultados</a>
+                        <a href="#precos">Planos</a>
+                        <a href="#depoimentos">Depoimentos</a>
+                    </div>
+                    <div class="footer-column">
+                        <h4>SUPORTE</h4>
+                        <a href="#">Treinamentos</a>
+                        <a href="#">Políticas de Privacidade</a>
+                        <a href="#">Termos de Uso</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p class="copyright">Copyright 2026 Gravyx. Todos os direitos reservados.</p>
+                
+                <div class="disclaimers">
+                    <p class="disclaimer-text"><strong>ESTE SITE NÃO É DO FACEBOOK:</strong> Este site não faz parte do site do Facebook ou do Facebook Inc. Além disso, este site NÃO é endossado pelo Facebook de nenhuma maneira. FACEBOOK é uma marca comercial independente da FACEBOOK, Inc.</p>
+                    <p class="disclaimer-text">SITE feito para fins de estudo por <span>Upward</span>.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="src/js/script.js" defer></script>
+
+</body>
+
+</html>

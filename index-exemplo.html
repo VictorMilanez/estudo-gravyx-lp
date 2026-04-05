@@ -1,0 +1,4021 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gravyx — A maneira inteligente de criar arte com IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2"
+        as="font" type="font/woff2" crossorigin>
+
+    <style>
+
+        /* latin */
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: 400 900;
+            font-display: swap;
+            src: url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2) format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+    </style>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --color-bg: #000000;
+            --color-surface: #05070A;
+            --color-surface-2: #0A0E16;
+            --color-surface-3: #161C2C;
+            --color-border: rgba(255, 255, 255, 0.08);
+            --color-text: #D3E3FF;
+            --color-text-muted: #8AA3C6;
+            --color-text-dark: #556B8A;
+            --color-accent: #00A1FF;
+            --color-accent-hover: #D3E3FF;
+            --color-accent-dark: #0040FF;
+            --color-accent-gradient: linear-gradient(135deg, #0040FF 0%, #00A1FF 47%, #D3E3FF 100%);
+            --color-border-warm: rgba(0, 161, 255, 0.25);
+            --color-success: #28C840;
+            --font: 'Inter', -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--color-bg);
+            color: var(--color-text);
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* Scanlines */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 2px);
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 40px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Navigation */
+        .topnav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 44px;
+            background: rgba(0, 0, 0, 0.85);
+            border-bottom: 1px solid var(--color-border);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            z-index: 100;
+            padding: 0 40px;
+        }
+
+        .topnav-logo {
+            padding: 0 20px;
+            border-right: 1px solid var(--color-border);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .topnav-logo img {
+            height: 22px;
+            width: auto;
+            display: block;
+        }
+
+        .topnav-links {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            margin-left: auto;
+            border-left: 1px solid var(--color-border);
+        }
+
+        .topnav-link {
+            padding: 0 18px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            color: var(--color-text-muted);
+            text-decoration: none;
+            border-right: 1px solid var(--color-border);
+            transition: color 0.15s;
+            text-transform: uppercase;
+        }
+
+        .topnav-link:hover {
+            color: var(--color-text);
+        }
+
+        .topnav-cta {
+            padding: 0 20px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            background: var(--color-accent-gradient);
+            color: #000 !important;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        /* Hide hamburger on desktop */
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            height: 900px;
+            display: flex;
+            align-items: center;
+            padding: 88px 0 48px;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 300px;
+            background: linear-gradient(to bottom, transparent, var(--color-bg));
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .video-bg-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        #bg-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: translate(-50%, -50%);
+            opacity: 0.8;
+            /* Balanced for readability */
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            opacity: 0.05;
+            background-image: linear-gradient(var(--color-text) 1px, transparent 1px), linear-gradient(90deg, var(--color-text) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+            pointer-events: none;
+        }
+
+        .hero .container {
+            display: grid;
+            grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+            gap: 40px;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+            margin-top: -80px;
+        }
+
+
+        @media (max-width: 768px) {
+
+            html,
+            body {
+                overflow-x: hidden !important;
+                width: 100% !important;
+                position: relative;
+            }
+
+            .container {
+                padding: 0 20px !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                overflow: hidden;
+            }
+
+            .hero .container {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                text-align: left !important;
+                gap: 32px !important;
+                margin-top: -15px !important;
+                padding: 0 20px !important;
+            }
+
+            .video-bg-container {
+                width: 100% !important;
+                left: 0 !important;
+                right: auto !important;
+                mask-image: none !important;
+                -webkit-mask-image: none !important;
+            }
+
+            #bg-video {
+                left: 50% !important;
+                top: 50% !important;
+                object-position: 37% center !important;
+                opacity: 0.8 !important;
+                transform: translate(-50%, -50%) scale(1.05) !important;
+            }
+
+            .topnav-links {
+                display: none !important;
+            }
+
+            .topnav-links.open {
+                display: flex !important;
+                flex-direction: column !important;
+                position: fixed;
+                top: 44px;
+                left: 0;
+                right: 0;
+                background: rgba(0, 0, 0, 0.97);
+                backdrop-filter: blur(16px);
+                border-bottom: 1px solid var(--color-border);
+                padding: 12px 0;
+                z-index: 200;
+                align-items: stretch !important;
+                height: auto !important;
+                border-left: none !important;
+            }
+
+            .topnav-links.open .topnav-link,
+            .topnav-links.open .topnav-cta {
+                padding: 14px 24px !important;
+                border-right: none !important;
+                border-bottom: 1px solid var(--color-border);
+                font-size: 13px !important;
+                height: auto !important;
+                width: 100%;
+            }
+
+            .topnav-links.open .topnav-cta {
+                margin-top: 8px;
+                border-bottom: none;
+            }
+
+            .mobile-menu-btn {
+                display: flex !important;
+                flex-direction: column;
+                justify-content: center;
+                gap: 5px;
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 8px;
+                margin-left: auto;
+                z-index: 201;
+            }
+
+            .mobile-menu-btn span {
+                display: block;
+                width: 22px;
+                height: 2px;
+                background: var(--color-text);
+                border-radius: 2px;
+                transition: all 0.3s ease;
+            }
+
+            .mobile-menu-btn.open span:nth-child(1) {
+                transform: translateY(7px) rotate(45deg);
+            }
+
+            .mobile-menu-btn.open span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .mobile-menu-btn.open span:nth-child(3) {
+                transform: translateY(-7px) rotate(-45deg);
+            }
+
+            .hero-tag {
+                display: inline-flex !important;
+            }
+
+            .topnav {
+                padding: 0 20px !important;
+                justify-content: space-between;
+            }
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(0, 161, 255, 0.1);
+            border: 1px solid var(--color-border-warm);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            color: var(--color-accent);
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .hero-tag .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--color-accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--color-accent);
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            color: var(--color-text);
+            max-width: 1000px;
+        }
+
+        .hero h1 span {
+            background: var(--color-accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            font-size: 18px;
+            color: var(--color-text-muted);
+            max-width: 600px;
+            line-height: 1.6;
+            margin-bottom: 32px;
+            border-left: 3px solid var(--color-accent);
+            padding-left: 24px;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 48px;
+        }
+
+        /* =========================================
+           BOTÕES HACKER / HITECH (PULSE + SCAN)
+           ========================================= */
+        .btn-primary,
+        .btn-pricing.primary,
+        .btn-support-new {
+            position: relative;
+            background: linear-gradient(-45deg, #00A1FF, #00FFFF, #00A1FF, #0055FF);
+            background-size: 800% 400%;
+            color: #000;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-decoration: none;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), padding 0.4s ease;
+            animation:
+                hackerGradient 6s cubic-bezier(0.62, 0.28, 0.23, 0.99) infinite,
+                hackerInnerPulse 1.5s infinite;
+            box-shadow:
+                0 3px 0 #0055FF,
+                0 -5px 6px rgba(0, 255, 255, 0.6) inset,
+                0 5px 6px rgba(0, 255, 255, 0.6) inset !important;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            padding: 16px 32px;
+            white-space: nowrap;
+            /* Force single line */
+            min-width: max-content;
+        }
+
+        /* The text span if any exists, moves right on hover like in user's example */
+        .btn-primary:hover span,
+        .btn-pricing.primary:hover span {
+            padding-left: 5px;
+        }
+
+        .btn-primary:hover,
+        .btn-pricing.primary:hover,
+        .btn-support-new:hover {
+            transform: scale(1.05) translateY(-2px);
+            color: #000;
+        }
+
+        /* Efeito de Aura Pulsante */
+        .btn-primary::before,
+        .btn-pricing.primary::before,
+        .btn-support-new::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            animation: hackerOuterPulse 1.5s infinite;
+            box-shadow: 0 0 10px -5px #00FFFF;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Scanline Glitch Holográfico no Hover */
+        .btn-primary::after,
+        .btn-pricing.primary::after,
+        .btn-support-new::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+            transform: skewX(-25deg);
+            pointer-events: none;
+            z-index: 1;
+            mix-blend-mode: overlay;
+        }
+
+        .btn-primary:hover::after,
+        .btn-pricing.primary:hover::after,
+        .btn-support-new:hover::after {
+            animation: hackerScan 0.8s ease-in-out infinite;
+        }
+
+        @keyframes hackerGradient {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes hackerOuterPulse {
+            70% {
+                box-shadow: 0 0 0 25px transparent;
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 transparent;
+            }
+        }
+
+        @keyframes hackerInnerPulse {
+            0% {
+                box-shadow: 0 3px 0 #0055FF, 0 -5px 6px rgba(0, 255, 255, 0.4) inset, 0 5px 6px rgba(0, 255, 255, 0.4) inset, 0 0 10px rgba(0, 161, 255, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 3px 0 #0055FF, 0 -5px 6px rgba(0, 255, 255, 0.9) inset, 0 5px 6px rgba(0, 255, 255, 0.9) inset, 0 0 25px rgba(0, 255, 255, 0.8);
+            }
+
+            100% {
+                box-shadow: 0 3px 0 #0055FF, 0 -5px 6px rgba(0, 255, 255, 0.4) inset, 0 5px 6px rgba(0, 255, 255, 0.4) inset, 0 0 10px rgba(0, 161, 255, 0.3);
+            }
+        }
+
+        @keyframes hackerScan {
+            0% {
+                left: -150%;
+            }
+
+            100% {
+                left: 150%;
+            }
+        }
+
+        .hero-social {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .social-avatars {
+            display: flex;
+            align-items: center;
+        }
+
+        .avatar-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0, 161, 255, 0.1);
+            border: 1.5px solid var(--color-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-accent);
+            box-shadow: 0 0 15px rgba(0, 161, 255, 0.2);
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--color-bg);
+            margin-left: -12px;
+            background: var(--color-surface-2);
+            background-size: cover;
+        }
+
+        .avatar:first-child {
+            margin-left: 0;
+        }
+
+        .social-text {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-text-muted);
+        }
+
+        .social-text span {
+            color: var(--color-text);
+        }
+
+        .hero-stats {
+            margin-top: 24px;
+            display: inline-grid;
+            grid-template-columns: repeat(4, auto);
+            gap: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .stat-item {
+            background: rgba(8, 12, 28, 0.55);
+            backdrop-filter: blur(8px) saturate(140%);
+            -webkit-backdrop-filter: blur(8px) saturate(140%);
+            padding: 14px 24px 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+            transition: background 0.3s ease;
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-item:hover {
+            background: rgba(0, 161, 255, 0.15);
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--color-accent);
+            font-family: monospace;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #8AACCC;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* New Fluxo Interface */
+        :root {
+            --fluxo-scale: 0.65;
+        }
+
+        @media (max-width: 1440px) {
+            :root {
+                --fluxo-scale: 0.60;
+            }
+        }
+
+        @media (max-width: 1280px) {
+            :root {
+                --fluxo-scale: 0.60;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --fluxo-scale: 0.50;
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --fluxo-scale: 0.31;
+            }
+
+            .new-fluxo-container {
+                transform: scale(var(--fluxo-scale)) translateX(5%) !important;
+            }
+
+            .hero-tag {
+                margin-bottom: 12px !important;
+            }
+
+            .hero h1 {
+                font-size: 30px !important;
+                margin-top: 0px !important;
+                line-height: 1.1;
+                letter-spacing: -1.5px !important;
+                max-width: 100%;
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            .hero-content {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hero-sub {
+                max-width: 330px;
+                text-align: left;
+                font-size: 15px;
+                border-left: 3px solid var(--color-accent);
+                padding-left: 16px;
+                margin-bottom: 24px;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+                width: 100%;
+                margin-bottom: 16px;
+            }
+
+            .hero-social {
+                order: 2;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .hero-stats {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 1px !important;
+                width: 100%;
+                margin-top: 24px;
+                background: rgba(255, 255, 255, 0.05) !important;
+                border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            }
+
+            .stat-item {
+                padding: 12px 16px 12px 12px !important;
+                background: rgba(8, 12, 28, 0.55) !important;
+                backdrop-filter: blur(8px) saturate(140%) !important;
+                -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+            }
+
+            .stat-value {
+                font-size: 13px !important;
+            }
+
+            .stat-label {
+                font-size: 6px !important;
+                letter-spacing: 0.02em !important;
+                white-space: nowrap;
+            }
+
+            .fluxo-responsive-wrapper {
+                margin-top: 0;
+                order: 3;
+                width: 100%;
+                max-width: 100%;
+                overflow: hidden;
+                display: flex;
+                justify-content: center;
+                position: relative;
+                left: 0;
+                transform: none;
+            }
+        }
+
+        .fluxo-responsive-wrapper {
+            width: 100%;
+            height: calc(819px * var(--fluxo-scale));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            position: relative;
+            z-index: 30;
+        }
+
+        @media (min-width: 1024px) {
+            .fluxo-responsive-wrapper {
+                justify-content: flex-start;
+                margin-top: 0;
+            }
+        }
+
+        .new-fluxo-container {
+            width: 1268px;
+            height: 819px;
+            background: transparent;
+            position: relative;
+            overflow: visible;
+            flex-shrink: 0;
+            transform: scale(var(--fluxo-scale));
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        @media (min-width: 1024px) {
+            .new-fluxo-container {
+                transform-origin: left center;
+                margin-right: 0;
+                transform: scale(var(--fluxo-scale)) translateX(-480px);
+            }
+        }
+
+        .new-fluxo-container .card {
+            position: absolute;
+            width: 297px;
+            background: rgba(20, 23, 26, 0.74);
+            border-radius: 9.14px;
+            overflow: hidden;
+            box-shadow: 0 2.4px 4.5px rgba(0, 0, 0, 0.05);
+        }
+
+        .new-fluxo-container .card-copy {
+            left: 249px;
+            top: 97px;
+            border: 1.1px solid #4e2606;
+        }
+
+        .new-fluxo-container .card-logo {
+            left: 150px;
+            top: 307px;
+            border: 1.1px solid #061e4e;
+        }
+
+        .new-fluxo-container .card-foto {
+            left: 249px;
+            top: 517px;
+            border: 1.1px solid #061e4e;
+        }
+
+        .new-fluxo-container .card-header {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            border-radius: 9.14px 9.14px 0 0;
+        }
+
+        .new-fluxo-container .card-header.orange {
+            background: linear-gradient(180deg, #2E2119 0%, #14171A 100%);
+            border-bottom: 1.1px solid #4e2806;
+        }
+
+        .new-fluxo-container .card-header.blue {
+            background: linear-gradient(180deg, #19212E 0%, #14171A 100%);
+            border-bottom: 1.1px solid #06334e;
+        }
+
+        .new-fluxo-container .card-header-left {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .new-fluxo-container .icon-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 5.66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .new-fluxo-container .icon-badge.orange {
+            background: linear-gradient(180deg, #FF8300 0%, #FFCA8A 47%, #D2E2FF 100%);
+        }
+
+        .new-fluxo-container .icon-badge.blue {
+            background: linear-gradient(180deg, #003FFF 0%, #00A1FF 47%, #D2E2FF 100%);
+        }
+
+        .new-fluxo-container .icon-badge.green {
+            background: linear-gradient(180deg, #00FF72 6%, #9DFFC9 66%, #EFFFF6 89%);
+            box-shadow: 0 9.7px 25.8px rgba(0, 255, 80, 0.30);
+        }
+
+        .new-fluxo-container .card-header-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .new-fluxo-container .card-title {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1;
+            text-transform: uppercase;
+            margin-bottom: 0;
+            letter-spacing: normal;
+        }
+
+        .new-fluxo-container .card-subtitle {
+            color: #A5BECD;
+            font-size: 8.5px;
+            font-weight: 500;
+            line-height: 1;
+            margin-top: 3px;
+            margin-bottom: 0;
+            min-height: 0;
+        }
+
+        .new-fluxo-container .dots-btn {
+            color: #A5BECD;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            letter-spacing: 1px;
+            padding: 0 2px;
+            align-self: center;
+            flex-shrink: 0;
+        }
+
+        .new-fluxo-container .card-body {
+            padding: 10px 11px 12px;
+        }
+
+        .new-fluxo-container .drop-zone {
+            background: rgba(27, 30, 34, 0.50);
+            border-radius: 4.57px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            min-height: 50px;
+        }
+
+        .new-fluxo-container .drop-zone-text {
+            color: #A5BECD;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .new-fluxo-container .plus-icon {
+            color: #A5BECD;
+            font-size: 17px;
+            font-weight: 300;
+        }
+
+        .new-fluxo-container .orb-ring-outer,
+        .new-fluxo-container .orb-inner {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .new-fluxo-container .orb-ring-outer {
+            left: 483.5px;
+            top: 287px;
+            width: 180px;
+            height: 180px;
+            background: #161F35;
+            border: 0.63px solid rgba(159, 207, 255, 0.30);
+        }
+
+        .new-fluxo-container .orb-inner {
+            left: 506.5px;
+            top: 310px;
+            width: 134px;
+            height: 134px;
+            background: #161F35;
+            border: 0.78px solid rgba(155, 211, 255, 0.75);
+            box-shadow:
+                inset 0 0 28px rgba(0, 115, 255, 0.55),
+                0 0 28px rgba(0, 114, 255, 0.35),
+                0 0 0 7px rgba(0, 114, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .new-fluxo-container .orb-logo {
+            width: 84px;
+            height: 73px;
+            animation: orbSpin 7s linear infinite;
+            transform-origin: center center;
+        }
+
+        @keyframes orbSpin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .new-fluxo-container .connectors {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .new-fluxo-container .result-card {
+            position: absolute;
+            left: 697px;
+            top: 77px;
+            width: 420px;
+            height: 599px;
+            background: #14171A;
+            border: 1.6px solid #064e49;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3.2px 6.4px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .new-fluxo-container .result-header {
+            background: linear-gradient(180deg, #192E21 0%, #14171A 100%);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            border-bottom: 1.6px solid #064e49;
+        }
+
+        .new-fluxo-container .result-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .new-fluxo-container .result-title {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.1;
+        }
+
+        .new-fluxo-container .result-count {
+            color: #A5BECD;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .new-fluxo-container .result-image-area {
+            flex: 1;
+            padding: 14px;
+            overflow: hidden;
+        }
+
+        .new-fluxo-container .carousel-wrap {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .new-fluxo-container .carousel-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.55s ease;
+            pointer-events: none;
+        }
+
+        .new-fluxo-container .carousel-slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .new-fluxo-container .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .new-fluxo-container .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 0 2px 2px 0;
+            width: 0%;
+            transition: none;
+        }
+
+        .new-fluxo-container .progress-bar.animating {
+            transition: width 3.5s linear;
+        }
+
+        .new-fluxo-container .thumb-strip {
+            position: absolute;
+            left: 1130px;
+            top: 77px;
+            width: 76px;
+            height: 599px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .new-fluxo-container .thumb {
+            width: 76px;
+            height: 76px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .new-fluxo-container .thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .new-fluxo-container .thumb:hover {
+            transform: scale(1.05);
+            border-color: rgba(0, 161, 255, 0.5);
+        }
+
+        .new-fluxo-container .thumb.active {
+            border-color: #00A1FF;
+            box-shadow: 0 0 10px rgba(0, 161, 255, 0.45);
+        }
+
+        .new-fluxo-container .thumb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            transition: background 0.25s;
+            border-radius: 6px;
+        }
+
+        .new-fluxo-container .thumb.active::after,
+        .new-fluxo-container .thumb:hover::after {
+            background: rgba(0, 0, 0, 0);
+        }
+
+        /* Section Obedience */
+        .section-obedience {
+            padding: 100px 0;
+            overflow: hidden;
+            background: transparent;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-obedience .container {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .section-obedience h2 {
+            font-size: 54px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -3px;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+            color: var(--color-text);
+        }
+
+        .section-obedience .obedience-text {
+            font-size: 18px;
+            color: var(--color-text-muted);
+            max-width: 480px;
+            line-height: 1.6;
+            border-left: 3px solid var(--color-accent);
+            padding-left: 24px;
+        }
+
+        /* Carousel Horizontal */
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            overflow: hidden;
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: 20px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            will-change: transform;
+        }
+
+        .carousel-item {
+            flex: 0 0 auto;
+            height: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .carousel-item img {
+            height: 100%;
+            width: auto;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .carousel-container {
+                height: 200px !important;
+                mask-image: none !important;
+            }
+
+            .carousel-item {
+                max-width: 46vw;
+            }
+        }
+
+        .initials-avatar {
+            background: var(--color-accent-gradient) !important;
+            color: #000 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 14px;
+            letter-spacing: -0.5px;
+        }
+
+        @media (max-width: 1200px) {
+            .hero h1 {
+                font-size: 56px;
+            }
+
+            .section-obedience .container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .section-obedience .obedience-text {
+                margin: 0 auto;
+                text-align: center;
+                border-left: none;
+                padding-left: 0;
+                border-top: 3px solid var(--color-accent);
+                padding-top: 24px;
+            }
+
+            .section-obedience h2 {
+                font-size: 48px;
+            }
+        }
+
+        /* Testimonials */
+        .section-testimonials {
+            padding: 100px 0;
+            background: transparent;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .section-testimonials {
+            padding: 64px 0;
+            background: transparent;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .testimonials-row {
+            display: flex;
+            overflow: hidden;
+            padding: 15px 0;
+            position: relative;
+            width: 100%;
+        }
+
+        .testimonials-track {
+            display: flex;
+            gap: 32px;
+            width: max-content;
+            will-change: transform;
+        }
+
+        .testimonial-pill {
+            flex: 0 0 450px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--color-surface-2);
+            padding: 12px 20px;
+            border-radius: 60px;
+            border: 1px solid var(--color-border);
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .testimonial-pill:hover {
+            border-color: var(--color-accent);
+        }
+
+        .testimonial-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #1a1a1a;
+            flex: 0 0 44px;
+            /* Force fix size */
+            position: relative;
+        }
+
+        .testimonial-avatar img {
+            width: 44px !important;
+            height: 44px !important;
+            max-width: 44px !important;
+            max-height: 44px !important;
+            display: block;
+            object-fit: cover;
+        }
+
+        .testimonial-content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .testimonial-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .testimonial-name {
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--color-text);
+            white-space: nowrap;
+        }
+
+        .testimonial-stars {
+            color: #FFB800;
+            font-size: 10px;
+            display: flex;
+            gap: 1px;
+            flex-shrink: 0;
+        }
+
+        .testimonial-text {
+            font-size: 11px;
+            color: var(--color-text-muted);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Gradient Overlays for smooth edges */
+        .testimonials-row::before,
+        .testimonials-row::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 150px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .testimonials-row::before {
+            left: 0;
+            background: linear-gradient(to right, #000, transparent);
+        }
+
+        .testimonials-row::after {
+            right: 0;
+            background: linear-gradient(to left, #000, transparent);
+        }
+
+        @media (max-width: 768px) {
+            .section-testimonials h2 {
+                padding: 0 20px;
+            }
+        }
+
+        /* Features Section */
+        .section-features {
+            padding: 100px 0;
+            align-items: center;
+            background: transparent;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-features .section-header {
+            margin-bottom: 64px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .section-features .section-title {
+            font-size: 54px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -3px;
+            text-transform: uppercase;
+            color: var(--color-text);
+        }
+
+        .section-features .section-title span {
+            background: var(--color-accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-features .section-desc {
+            font-size: 18px;
+            color: var(--color-text-muted);
+            max-width: 640px;
+            margin: 0 auto;
+            line-height: 1.5;
+            border-left: none;
+            padding-left: 0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: var(--color-surface-2);
+            border: 1px solid var(--color-border);
+            padding: 40px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--color-accent-gradient);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(0, 161, 255, 0.3);
+            transform: translateY(-8px);
+            background: var(--color-surface-3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 161, 255, 0.05);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(0, 161, 255, 0.1);
+            border: 1px solid var(--color-border-warm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-accent);
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--color-text);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1200px) {
+            .section-features .section-title {
+                font-size: 48px;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .feature-card {
+                padding: 32px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .section-features {
+                padding: 80px 0;
+            }
+
+            .section-features .section-title {
+                font-size: 32px !important;
+                letter-spacing: -1.5px;
+                line-height: 1.1;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .feature-card {
+                padding: 28px !important;
+            }
+        }
+
+        /* Pricing Section */
+        .section-pricing {
+            padding: 100px 0;
+            background: transparent;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-pricing .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pricing-header {
+            text-align: center;
+            margin-bottom: 24px;
+            max-width: 800px;
+        }
+
+        .pricing-header h2 {
+            font-size: 54px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -3px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .accent-text {
+            background: var(--color-accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .pricing-header p {
+            font-size: 16px;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        /* Toggle */
+        .pricing-toggle-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 64px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .toggle-label {
+            color: var(--color-text-muted);
+            transition: color 0.3s;
+        }
+
+        .toggle-label.active {
+            color: var(--color-text);
+        }
+
+        .toggle-box {
+            width: 56px;
+            height: 28px;
+            background: var(--color-surface-3);
+            border-radius: 30px;
+            position: relative;
+            cursor: pointer;
+            border: 1px solid var(--color-border);
+        }
+
+        .toggle-dot {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            background: var(--color-accent-gradient);
+            border-radius: 50%;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(0, 161, 255, 0.5);
+        }
+
+        .pricing-toggle-wrap.yearly .toggle-dot {
+            transform: translateX(28px);
+        }
+
+        .economy-badge {
+            color: var(--color-success);
+            font-size: 12px;
+            padding-left: 12px;
+            border-left: 1px solid var(--color-border);
+        }
+
+        /* Pricing Grid */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            width: 100%;
+        }
+
+        .pricing-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            padding: 48px 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card:hover {
+            border-color: rgba(0, 161, 255, 0.4);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .pricing-card.popular {
+            border-color: var(--color-accent);
+            background: linear-gradient(180deg, rgba(0, 161, 255, 0.05) 0%, var(--color-surface) 100%);
+            box-shadow: 0 0 40px rgba(0, 161, 255, 0.1);
+        }
+
+        .pricing-card.popular::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border: 1px solid var(--color-accent);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--color-accent-gradient);
+            color: #000;
+            padding: 4px 16px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .card-badge.professional {
+            background: var(--color-surface-3);
+            color: var(--color-text-muted);
+            border: 1px solid var(--color-border);
+        }
+
+        .card-title {
+            font-size: 32px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            line-height: 1.4;
+            margin-bottom: 32px;
+            min-height: 40px;
+        }
+
+        .card-price-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .price-currency {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+        }
+
+        .price-value {
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+            background: var(--color-accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .price-old {
+            font-size: 20px;
+            color: var(--color-text-dark);
+            text-decoration: line-through;
+            margin-right: 8px;
+        }
+
+        .price-period {
+            font-size: 16px;
+            color: var(--color-text-muted);
+        }
+
+        .price-annual-info {
+            font-size: 12px;
+            color: var(--color-text-dark);
+            margin-bottom: 32px;
+        }
+
+        .btn-pricing {
+            width: 100%;
+            padding: 16px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            transition: all 0.3s ease;
+        }
+
+
+
+        .btn-pricing.secondary {
+            background: var(--color-surface-3);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-pricing:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Payment Icons */
+        .payment-methods {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 40px;
+            opacity: 0.5;
+        }
+
+        .payment-methods svg {
+            height: 14px;
+            width: auto;
+        }
+
+        /* Feature Pill */
+        .feature-highlight-pill {
+            background: rgba(0, 161, 255, 0.05);
+            border: 1px solid var(--color-border-warm);
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 32px;
+        }
+
+        .feature-highlight-pill svg {
+            color: var(--color-success);
+        }
+
+        /* Feature List */
+        .card-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
+
+        .card-feature-item svg {
+            flex-shrink: 0;
+            color: var(--color-accent);
+            opacity: 0.6;
+        }
+
+        @media (max-width: 1200px) {
+            .pricing-header h2 {
+                font-size: 48px;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-card.enterprise {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .pricing-header h2 {
+                font-size: 32px !important;
+                letter-spacing: -1.5px;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .pricing-card {
+                padding: 36px 24px !important;
+            }
+
+            .pricing-card.enterprise {
+                grid-column: span 1 !important;
+            }
+        }
+
+        /* FAQ & Support Combined Block - FORCE GRID DISPLAY */
+        .section-faq-support {
+            padding: 60px 0 100px;
+            margin-top: 0;
+            border-top: 1px solid var(--color-border);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            background-image: url('ASSETS/BACKGROUND GRADIENT.webp');
+            background-position: center center;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+        }
+
+        .faq-support-grid {
+            display: flex !important;
+            /* Use flex as fallback/alternative */
+            flex-direction: row !important;
+            gap: 40px;
+            align-items: flex-start;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .faq-column {
+            flex: 0 0 65% !important;
+            max-width: 65% !important;
+        }
+
+        .support-column {
+            flex: 0 0 35% !important;
+            max-width: 35% !important;
+        }
+
+        .faq-card {
+            background: var(--color-surface) !important;
+            border: 1px solid var(--color-border);
+            padding: 60px;
+            border-radius: 12px;
+            text-align: left !important;
+            width: 100%;
+            margin-bottom: 50px;
+        }
+
+        .faq-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--color-border);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 32px;
+        }
+
+        .faq-tag-icon {
+            width: 20px;
+            height: 20px;
+            background: var(--color-accent);
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .faq-header {
+            text-align: left !important;
+            margin-bottom: 48px;
+            display: block !important;
+        }
+
+        .faq-header h2 {
+            font-size: 48px !important;
+            font-weight: 700 !important;
+            letter-spacing: -2px;
+            text-transform: none !important;
+            /* CRITICAL: FORCE NORMAL CASE */
+            margin: 0;
+            color: var(--color-text);
+            line-height: 1.1;
+        }
+
+        .faq-header h2 .accent-text {
+            background: var(--color-accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            width: 100%;
+        }
+
+        .faq-item {
+            background: transparent !important;
+            border: none;
+            border-bottom: 1px solid var(--color-border) !important;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .faq-item:hover {
+            border-color: var(--color-accent) !important;
+        }
+
+        .faq-item.active {
+            border-color: var(--color-accent) !important;
+        }
+
+        .faq-question {
+            padding: 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .faq-question h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin: 0;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+            text-align: left !important;
+            text-transform: none !important;
+        }
+
+        .faq-item.active .faq-question h3 {
+            opacity: 1;
+        }
+
+        .faq-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--color-success) !important;
+            flex-shrink: 0;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            padding: 0;
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--color-text-muted);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            text-align: left !important;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding-bottom: 24px;
+            opacity: 1;
+        }
+
+        .faq-footer {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px;
+            margin-top: 48px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            justify-content: flex-start !important;
+        }
+
+        .faq-footer-icon {
+            color: var(--color-success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .faq-footer a {
+            color: var(--color-success);
+            text-decoration: none;
+            border-bottom: 1px solid currentColor;
+            padding-bottom: 2px;
+        }
+
+        /* Support Column */
+        .support-card {
+            background: var(--color-surface) !important;
+            border: 1px solid var(--color-border);
+            padding: 48px;
+            border-radius: 12px;
+            text-align: left !important;
+            margin: 0 !important;
+            max-width: none !important;
+            width: 100%;
+        }
+
+        .support-card h2 {
+            font-size: 32px !important;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 32px;
+            line-height: 1.1;
+            color: var(--color-text);
+            text-transform: none !important;
+        }
+
+        .support-card h2 span {
+            color: var(--color-accent);
+        }
+
+        .btn-support-new {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #00D664;
+            color: #000;
+            padding: 10px 10px 10px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+        }
+
+        .btn-support-new:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 214, 100, 0.3);
+        }
+
+        .whatsapp-icon-box {
+            width: 44px;
+            height: 44px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .support-card p {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            margin: 0;
+            opacity: 0.8;
+        }
+
+        .section-final-cta {
+            padding: 100px 0;
+            background: transparent;
+            text-align: center;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .final-cta-content h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            margin-bottom: 24px;
+        }
+
+        .btn-final-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--color-accent-gradient);
+            color: #000;
+            padding: 20px 60px;
+            font-weight: 900;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-final-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(249, 115, 22, 0.4);
+        }
+
+        .footer {
+            padding: 80px 0 40px;
+            background: transparent;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 80px;
+        }
+
+        .footer-logo img {
+            height: 32px;
+            margin-bottom: 24px;
+        }
+
+        .footer-links-col h4 {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-accent);
+            margin-bottom: 24px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-links a {
+            font-size: 14px;
+            color: var(--color-text-muted);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--color-text);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--color-border);
+            padding-top: 40px;
+            text-align: center;
+        }
+
+        .footer-disclaimer {
+            max-width: 800px;
+            margin: 0 auto 32px;
+            font-size: 11px;
+            color: var(--color-text-dark);
+            line-height: 1.6;
+            opacity: 0.6;
+        }
+
+        .footer-copy {
+            font-size: 12px;
+            color: var(--color-text-dark);
+            font-family: monospace;
+        }
+
+        @media (max-width: 992px) {
+            .faq-support-grid {
+                flex-direction: column !important;
+                padding: 0 20px;
+            }
+
+            .faq-column,
+            .support-column {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
+                width: 100%;
+            }
+
+            .faq-card {
+                padding: 40px 20px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .faq-header h2 {
+                font-size: 32px !important;
+            }
+
+            .faq-question {
+                padding: 20px 0;
+            }
+
+            .faq-question h3 {
+                font-size: 16px;
+            }
+
+            .faq-footer {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .support-card h2 {
+                font-size: 28px !important;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                text-align: center;
+            }
+
+            .footer-links-col {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* =======================================
+           SPARK RISE — luzes subindo pela página
+           ======================================= */
+        @keyframes sparkRise {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-140vh);
+                opacity: 0;
+            }
+        }
+
+        .animate-spark-rise {
+            animation-name: sparkRise;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        /* =======================================
+           CURSOR PERSONALIZADO
+           ======================================= */
+        body {
+            cursor: none !important;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                cursor: auto !important;
+            }
+
+            .animate-spark-rise {
+                display: none !important;
+            }
+
+            #cursor-ring,
+            #cursor-dot {
+                display: none !important;
+            }
+        }
+
+        /* =============================================
+           SCROLL ANIMATION — Fade + Blur bidirecional
+           ============================================= */
+        .sf {
+            opacity: 0;
+            transform: translateY(40px);
+            filter: blur(16px);
+            transition:
+                opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform, filter;
+        }
+
+        /* Elemento entrando na viewport (scroll para baixo) */
+        .sf.sf-in {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0px);
+        }
+
+        /* Elemento saindo da viewport pelo topo (scroll para cima, elemento já passou) */
+        .sf.sf-out-top {
+            opacity: 0;
+            transform: translateY(-30px);
+            filter: blur(12px);
+        }
+
+        /* Removida a media query de disable do blur no mobile para forçar blur in/out em todos */
+    </style>
+</head>
+
+<body>
+
+    <!-- Custom Cursor (desktop only) -->
+    <div id="cursor-glow"
+        style="pointer-events:none; position:fixed; top:0; left:0; z-index:9997; width:600px; height:600px; background:radial-gradient(circle, rgba(0,161,255,0.18) 0%, rgba(0,161,255,0.05) 30%, transparent 70%); border-radius:50%; transform:translate(-50%,-50%); transition:transform 0.1s ease-out, background 0.3s; opacity:0; will-change:transform, opacity;">
+    </div>
+    <div id="cursor-ring"
+        style="pointer-events:none; position:fixed; top:0; left:0; z-index:9998; width:28px; height:28px; border:1.5px solid rgba(0,161,255,0.9); border-radius:9999px; transform:translate(-50%,-50%) scale(1); box-shadow: 0 0 15px rgba(0,161,255,0.6), inset 0 0 10px rgba(0,161,255,0.4); transition:width 0.2s, height 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.06s, opacity 0.2s; backdrop-filter:blur(2px); opacity:0.9;">
+    </div>
+    <div id="cursor-dot"
+        style="pointer-events:none; position:fixed; top:0; left:0; z-index:9998; width:6px; height:6px; background:rgba(211,227,255,1); border-radius:9999px; transform:translate(-50%,-50%); transition:transform 0.06s, opacity 0.2s; box-shadow: 0 0 15px rgba(255,255,255,0.8); opacity:1;">
+    </div>
+
+    <!-- Sparks / Luzes subindo por toda a página (agora passando por trás do conteúdo e com menos partículas) -->
+    <div
+        style="position:fixed; inset:0; pointer-events:none; overflow:hidden; mix-blend-mode:screen; opacity:0.45; z-index:3;">
+        <div class="animate-spark-rise"
+            style="position:absolute; width:1px; height:15vh; background:linear-gradient(to top, transparent, #00A1FF, #ffffff); bottom:-25%; left:7%; animation-delay:0s; animation-duration:4s; box-shadow:0 0 10px #00A1FF;">
+        </div>
+        <div class="animate-spark-rise"
+            style="position:absolute; width:2px; height:10vh; background:linear-gradient(to top, transparent, #D3E3FF, #ffffff); bottom:-25%; left:25%; opacity:0.7; animation-delay:2s; animation-duration:5s; box-shadow:0 0 15px #D3E3FF;">
+        </div>
+        <div class="animate-spark-rise"
+            style="position:absolute; width:2px; height:12vh; background:linear-gradient(to top, transparent, #D3E3FF, #ffffff); bottom:-25%; left:46%; animation-delay:0.5s; animation-duration:4.5s; box-shadow:0 0 15px #D3E3FF;">
+        </div>
+        <div class="animate-spark-rise"
+            style="position:absolute; width:1px; height:18vh; background:linear-gradient(to top, transparent, #00A1FF, #ffffff); bottom:-25%; left:65%; opacity:0.8; animation-delay:3s; animation-duration:6s; box-shadow:0 0 10px #00A1FF;">
+        </div>
+        <div class="animate-spark-rise"
+            style="position:absolute; width:2px; height:8vh; background:linear-gradient(to top, transparent, #D3E3FF, #ffffff); bottom:-25%; left:85%; opacity:0.6; animation-delay:1.8s; animation-duration:4.2s; box-shadow:0 0 15px #D3E3FF;">
+        </div>
+    </div>
+
+    <nav class="topnav">
+        <a href="#" class="topnav-logo"><img src="ASSETS/LOGO.svg" alt="Gravyx"></a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="topnav-links" id="topnav-links">
+            <a href="#inicio" class="topnav-link">Início</a>
+            <a href="#resultados" class="topnav-link">Resultados</a>
+            <a href="#precos" class="topnav-link">Preços</a>
+            <a href="#sobre" class="topnav-link">Sobre</a>
+            <a href="#login" class="topnav-cta">Login</a>
+        </div>
+    </nav>
+
+    <section class="hero" id="inicio">
+        <div class="video-bg-container">
+            <video id="bg-video" autoplay loop muted playsinline webkit-playsinline preload="auto"
+                poster="PRIMEIRO FRAME.webp">
+                <source src="ASSETS/VIDEO BACKGROUND.mp4" type="video/mp4">
+            </video>
+        </div>
+        <div class="hero-grid"></div>
+
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-tag">
+                    <div class="dot"></div> Inteligência Artificial
+                </div>
+                <h1>A maneira<br>inteligente de criar<br><span>arte com IA.</span></h1>
+                <p class="hero-sub">O Gravyx é a plataforma que transforma geração de imagens com IA em um processo
+                    consistente, escalável e replicável – para social medias e designers que precisam de resultado, não
+                    de sorte.</p>
+                <div class="hero-actions">
+                    <a href="#" class="btn-primary">Quero assinar agora</a>
+                    <div class="hero-social">
+                        <div class="social-avatars">
+                            <div class="avatar-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="social-text">Junte-se a <span>+4000</span> criadores</div>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-value hacker-num" data-target="400" data-prefix="+">+0</div>
+                        <div class="stat-label">Membros Ativos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value hacker-num" data-target="6" data-prefix="+" data-suffix=" Anos">+0 Anos
+                        </div>
+                        <div class="stat-label">De Experiência</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value hacker-num" data-target="550" data-prefix="+">+0</div>
+                        <div class="stat-label">Projetos Criados</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value hacker-num" data-target="2000" data-prefix="+">+0</div>
+                        <div class="stat-label">Imagens Geradas</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fluxo-responsive-wrapper -mt-6 lg:mt-0">
+                <div id="new-fluxo-root" class="new-fluxo-container">
+                    <!-- CONNECTOR LINES -->
+                    <svg class="connectors" viewBox="0 0 1268 819" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <filter id="pulseGlow" x="-150%" y="-150%" width="400%" height="400%">
+                                <feGaussianBlur stdDeviation="2.8" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <path id="cp1" d="M546,169.5 L561,288" fill="none" />
+                            <path id="cp2" d="M447,379.5 L483.5,377" fill="none" />
+                            <path id="cp3" d="M546,589.5 L561,466" fill="none" />
+                            <path id="cp4" d="M663.4,377 L697,377" fill="none" />
+                        </defs>
+                        <line x1="546" y1="169.5" x2="561" y2="288" stroke="white" stroke-width="0.8"
+                            stroke-opacity="0.15" />
+                        <line x1="447" y1="379.5" x2="483.5" y2="377" stroke="white" stroke-width="0.8"
+                            stroke-opacity="0.15" />
+                        <line x1="546" y1="589.5" x2="561" y2="466" stroke="white" stroke-width="0.8"
+                            stroke-opacity="0.15" />
+                        <line x1="663.4" y1="377" x2="697" y2="377" stroke="white" stroke-width="0.8"
+                            stroke-opacity="0.15" />
+                        <circle cx="546" cy="169.5" r="2.5" fill="white" fill-opacity="0.25" />
+                        <circle cx="447" cy="379.5" r="2.5" fill="white" fill-opacity="0.25" />
+                        <circle cx="546" cy="589.5" r="2.5" fill="white" fill-opacity="0.25" />
+                        <circle r="2.2" fill="#00C8FF" filter="url(#pulseGlow)">
+                            <animateMotion dur="1.5s" repeatCount="indefinite" begin="0s">
+                                <mpath href="#cp1" />
+                            </animateMotion>
+                        </circle>
+                        <circle r="1.4" fill="white" filter="url(#pulseGlow)" opacity="0.6">
+                            <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.75s">
+                                <mpath href="#cp1" />
+                            </animateMotion>
+                        </circle>
+                        <circle r="2.2" fill="#00C8FF" filter="url(#pulseGlow)">
+                            <animateMotion dur="0.75s" repeatCount="indefinite" begin="0.3s">
+                                <mpath href="#cp2" />
+                            </animateMotion>
+                        </circle>
+                        <circle r="1.4" fill="white" filter="url(#pulseGlow)" opacity="0.6">
+                            <animateMotion dur="0.75s" repeatCount="indefinite" begin="0.68s">
+                                <mpath href="#cp2" />
+                            </animateMotion>
+                        </circle>
+                        <circle r="2.2" fill="#00C8FF" filter="url(#pulseGlow)">
+                            <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.5s">
+                                <mpath href="#cp3" />
+                            </animateMotion>
+                        </circle>
+                        <circle r="1.4" fill="white" filter="url(#pulseGlow)" opacity="0.6">
+                            <animateMotion dur="1.5s" repeatCount="indefinite" begin="1.25s">
+                                <mpath href="#cp3" />
+                            </animateMotion>
+                        </circle>
+                        <circle r="2.2" fill="#00C8FF" filter="url(#pulseGlow)">
+                            <animateMotion dur="0.6s" repeatCount="indefinite" begin="0.1s">
+                                <mpath href="#cp4" />
+                            </animateMotion>
+                        </circle>
+                        <circle r="1.4" fill="white" filter="url(#pulseGlow)" opacity="0.6">
+                            <animateMotion dur="0.6s" repeatCount="indefinite" begin="0.4s">
+                                <mpath href="#cp4" />
+                            </animateMotion>
+                        </circle>
+                    </svg>
+
+                    <!-- ORB -->
+                    <div class="orb-ring-outer"></div>
+                    <div class="orb-inner">
+                        <svg class="orb-logo" viewBox="0 0 1155 1005" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clip-path="url(#orbLogoClip)">
+                                <path
+                                    d="M579.51 741.5C454.27 741.52 354.34 638.59 355.17 515.03C355.99 392.47 456.6 292.24 580.33 292.29C704.08 292.34 804.53 393.33 804.44 517.6C804.35 641.2 703.59 741.5 579.51 741.49V741.5Z"
+                                    fill="url(#orbG0)" />
+                                <path
+                                    d="M83.1801 600.5C37.0401 600.34 -0.0798709 0.000129067 0.000129067 516.57C0.0801291 470.64 38.1301 432.89 83.9401 433.3C130.11 433.72 167.51 471.46 167.2 517.33C166.89 563.5 129.34 600.67 83.1801 600.51V600.5Z"
+                                    fill="url(#orbG1)" />
+                                <path
+                                    d="M1070.75 600.5C1024.46 600.44 987.2 563.19 987.21 516.97C987.22 470.78 1024.58 433.35 1070.72 433.3C1116.92 433.25 1154.4 470.95 1154.34 517.43C1154.28 563.13 1116.63 600.55 1070.75 600.5Z"
+                                    fill="url(#orbG2)" />
+                                <path
+                                    d="M98.77 360.6C151.04 170.21 339.68 -7.08997 594.8 0.220027C837.61 7.17003 1012.1 181.32 1060.8 361.16C1058.37 361.16 1056.04 360.91 1053.78 361.22C1050.21 361.7 1048.96 360.08 1047.98 356.83C1039.82 329.86 1029.35 303.78 1016.38 278.77C969.76 188.87 902.21 119.31 813.36 70.59C759.93 41.29 702.87 22.83 642.46 15.33C548.47 3.65003 458.13 17.05 372.29 57.44C276.34 102.58 202.73 172.01 150.78 264.36C135 292.42 122.54 321.99 112.69 352.64C109.58 362.33 109.28 362.53 98.78 360.6H98.77Z"
+                                    fill="url(#orbG3)" />
+                                <path
+                                    d="M1052.54 673.15C984.9 864.89 794.34 1011.61 562.21 1003.72C337.08 996.06 166.63 845.45 106.9 672.57C110.56 672.57 114.01 672.2 117.31 672.76C118.52 672.96 119.72 675.21 120.31 676.77C130.35 703.48 142.61 729.12 157.31 753.57C205.08 833.01 270.06 894.21 352.19 937.19C406.78 965.76 464.76 983.74 526.01 989.64C671.16 1003.63 799.44 963.26 909.04 866.67C968.17 814.56 1011.07 750.76 1039.09 677.04C1041.07 671.84 1042.72 671.35 1052.55 673.17L1052.54 673.15Z"
+                                    fill="url(#orbG4)" />
+                            </g>
+                            <defs>
+                                <linearGradient id="orbG0" x1="579.803" y1="292.29" x2="579.803" y2="741.5"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#0040FF" />
+                                    <stop offset="0.47" stop-color="#00A2FF" />
+                                    <stop offset="1" stop-color="#D3E3FF" />
+                                </linearGradient>
+                                <linearGradient id="orbG1" x1="83.601" y1="433.297" x2="83.601" y2="600.51"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#0040FF" />
+                                    <stop offset="0.47" stop-color="#00A2FF" />
+                                    <stop offset="1" stop-color="#D3E3FF" />
+                                </linearGradient>
+                                <linearGradient id="orbG2" x1="1070.77" y1="433.3" x2="1070.77" y2="600.5"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#0040FF" />
+                                    <stop offset="0.47" stop-color="#00A2FF" />
+                                    <stop offset="1" stop-color="#D3E3FF" />
+                                </linearGradient>
+                                <linearGradient id="orbG3" x1="706.5" y1="98.5" x2="269" y2="-364.5"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#0040FF" />
+                                    <stop offset="0.47" stop-color="#00A2FF" />
+                                    <stop offset="1" stop-color="#D3E3FF" />
+                                </linearGradient>
+                                <linearGradient id="orbG4" x1="579.725" y1="672.209" x2="579.725" y2="1004.02"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#0040FF" />
+                                    <stop offset="0.47" stop-color="#00A2FF" />
+                                    <stop offset="1" stop-color="#D3E3FF" />
+                                </linearGradient>
+                                <clipPath id="orbLogoClip">
+                                    <rect width="1154.34" height="1004.02" fill="white" />
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <!-- CARD: Sua copy aqui -->
+                    <div class="card card-copy">
+                        <div class="card-header orange">
+                            <div class="card-header-left">
+                                <div class="icon-badge orange">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                        <rect x="3" y="4.5" width="14" height="1.8" rx="0.9" fill="white"
+                                            opacity="0.92" />
+                                        <rect x="3" y="9.1" width="10" height="1.8" rx="0.9" fill="white"
+                                            opacity="0.92" />
+                                        <rect x="3" y="13.7" width="12" height="1.8" rx="0.9" fill="white"
+                                            opacity="0.92" />
+                                    </svg>
+                                </div>
+                                <div class="card-header-text">
+                                    <div class="card-title">Sua copy aqui</div>
+                                    <div class="card-subtitle">Escreva ou cole seu prompt</div>
+                                </div>
+                            </div>
+                            <button class="dots-btn">&#xFE19;</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="drop-zone">
+                                <span class="plus-icon">+</span>
+                                <span class="drop-zone-text">Escreva ou cole seu prompt</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD: Sua Logo aqui -->
+                    <div class="card card-logo">
+                        <div class="card-header blue">
+                            <div class="card-header-left">
+                                <div class="icon-badge blue">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                        <rect x="2" y="4" width="16" height="12" rx="2" stroke="white"
+                                            stroke-width="1.5" opacity="0.92" />
+                                        <path d="M2 13.5 L6.5 9 L9.5 12 L13 7.5 L18 13.5" stroke="white"
+                                            stroke-width="1.1" stroke-linejoin="round" fill="none" opacity="0.72" />
+                                        <circle cx="6.5" cy="7.8" r="1.3" fill="white" opacity="0.85" />
+                                    </svg>
+                                </div>
+                                <div class="card-header-text">
+                                    <div class="card-title">Sua Logo aqui</div>
+                                    <div class="card-subtitle">Coloque seu arquivo aqui</div>
+                                </div>
+                            </div>
+                            <button class="dots-btn">&#xFE19;</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="drop-zone">
+                                <span class="plus-icon">+</span>
+                                <span class="drop-zone-text">Arraste ou Clique aqui</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD: Sua Foto aqui -->
+                    <div class="card card-foto">
+                        <div class="card-header blue">
+                            <div class="card-header-left">
+                                <div class="icon-badge blue">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                        <path
+                                            d="M7.5 4h5l1.2 1.8H17a1 1 0 011 1V15a1 1 0 01-1 1H3a1 1 0 01-1-1V6.8a1 1 0 011-1h3.3L7.5 4z"
+                                            stroke="white" stroke-width="1.3" fill="none" opacity="0.92" />
+                                        <circle cx="10" cy="10.8" r="2.7" stroke="white" stroke-width="1.2"
+                                            opacity="0.85" />
+                                    </svg>
+                                </div>
+                                <div class="card-header-text">
+                                    <div class="card-title">Sua Foto aqui</div>
+                                    <div class="card-subtitle">Coloque seu arquivo aqui</div>
+                                </div>
+                            </div>
+                            <button class="dots-btn">&#xFE19;</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="drop-zone">
+                                <span class="plus-icon">+</span>
+                                <span class="drop-zone-text">Arraste ou Clique aqui</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RESULTS CARD -->
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div class="result-header-left">
+                                <div class="icon-badge green">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                        <path
+                                            d="M10 2.5 L11.5 8H17 L12.5 11.3 L14 17 L10 13.7 L6 17 L7.5 11.3 L3 8H8.5 Z"
+                                            fill="rgba(0,50,10,0.75)" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="result-title">Resultados</div>
+                                    <div class="result-count">12 Imagens</div>
+                                </div>
+                            </div>
+                            <button class="dots-btn">&#xFE19;</button>
+                        </div>
+                        <div class="result-image-area">
+                            <div class="carousel-wrap" id="fluxo-carousel">
+                                <div class="carousel-slide active" data-index="0">
+                                    <img loading="lazy" src="ASSETS/Imagens/avion_1770912950779_1_1x.webp"
+                                        alt="Criação 1">
+                                </div>
+                                <div class="carousel-slide" data-index="1">
+                                    <img loading="lazy" src="ASSETS/Imagens/avion_1770912924291_1_1x.webp"
+                                        alt="Criação 2">
+                                </div>
+                                <div class="carousel-slide" data-index="2">
+                                    <img loading="lazy" src="ASSETS/Imagens/avion_1770913286088_1_1x.webp"
+                                        alt="Criação 3">
+                                </div>
+                                <div class="carousel-slide" data-index="3">
+                                    <img loading="lazy" src="ASSETS/Imagens/avion_1771950158607_1_1x.webp"
+                                        alt="Criação 4">
+                                </div>
+                                <div class="carousel-slide" data-index="4">
+                                    <img loading="lazy" src="ASSETS/Imagens/group_2_1x.webp" alt="Criação 5">
+                                </div>
+                                <div id="fluxo-progress" class="progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- THUMBNAIL STRIP -->
+                    <div class="thumb-strip">
+                        <div class="thumb active" data-index="0">
+                            <img loading="lazy" src="ASSETS/Imagens/avion_1770912950779_1_1x.webp" alt="Thumb 1">
+                        </div>
+                        <div class="thumb" data-index="1">
+                            <img loading="lazy" src="ASSETS/Imagens/avion_1770912924291_1_1x.webp" alt="Thumb 2">
+                        </div>
+                        <div class="thumb" data-index="2">
+                            <img loading="lazy" src="ASSETS/Imagens/avion_1770913286088_1_1x.webp" alt="Thumb 3">
+                        </div>
+                        <div class="thumb" data-index="3">
+                            <img loading="lazy" src="ASSETS/Imagens/avion_1771950158607_1_1x.webp" alt="Thumb 4">
+                        </div>
+                        <div class="thumb" data-index="4">
+                            <img loading="lazy" src="ASSETS/Imagens/group_2_1x.webp" alt="Thumb 5">
+                        </div>
+                    </div>
+
+                    <script>
+                        (function () {
+                            const container = document.getElementById('new-fluxo-root');
+                            if (!container) return;
+
+                            const INTERVAL = 3500;
+                            const slides = Array.from(container.querySelectorAll('.carousel-slide'));
+                            const thumbs = Array.from(container.querySelectorAll('.thumb'));
+                            const progress = container.querySelector('#fluxo-progress');
+
+                            let current = 0;
+                            let timer = null;
+
+                            function goTo(idx) {
+                                if (slides.length === 0) return;
+                                slides[current].classList.remove('active');
+                                thumbs[current].classList.remove('active');
+
+                                current = (idx + slides.length) % slides.length;
+
+                                slides[current].classList.add('active');
+                                thumbs[current].classList.add('active');
+
+                                resetTimer();
+                                startProgress();
+                            }
+
+                            function startProgress() {
+                                if (!progress) return;
+                                progress.classList.remove('animating');
+                                progress.style.width = '0%';
+                                void progress.offsetWidth;
+                                progress.classList.add('animating');
+                                progress.style.width = '100%';
+                            }
+
+                            function resetTimer() {
+                                clearTimeout(timer);
+                                timer = setTimeout(() => goTo(current + 1), INTERVAL);
+                            }
+
+                            thumbs.forEach(thumb => {
+                                thumb.addEventListener('click', () => {
+                                    const idx = parseInt(thumb.dataset.index);
+                                    if (idx !== current) goTo(idx);
+                                });
+                            });
+
+                            const carousel = container.querySelector('#fluxo-carousel');
+                            if (carousel) {
+                                carousel.addEventListener('mouseenter', () => {
+                                    clearTimeout(timer);
+                                    if (progress) progress.classList.remove('animating');
+                                });
+                                carousel.addEventListener('mouseleave', () => {
+                                    resetTimer();
+                                    startProgress();
+                                });
+                            }
+
+                            resetTimer();
+                            startProgress();
+                        })();
+                    </script>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-obedience" id="resultados">
+        <div class="container">
+            <div class="obedience-content">
+                <h2><span class="accent-text">Você é bom.</span><br>Mas a IA não te obedece.</h2>
+                <p class="obedience-text">
+                    Você já passou horas tentando criar uma arte com IA e no final nem usou de tão ruim.
+                    Ajustou o prompt palavra por palavra. E ainda assim o resultado foi diferente.
+                    Isso não é falta de habilidade — é falta de sistema.
+                </p>
+            </div>
+            <div class="carousel-container">
+                <div class="carousel-track" id="obedience-carousel">
+                    <!-- Images -->
+                    <div class="carousel-item"><img src="ASSETS/Imagens/Resultados/avion_1770998943793_1_1x.webp"
+                            alt="Resultado"></div>
+                    <div class="carousel-item"><img src="ASSETS/Imagens/Resultados/image_85_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_01_34_1_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_01_54_1_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_02_20_1_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_02_33_1_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_02_48_1_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_03_02_1_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_03_12_1_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_03_34_1_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_03_49_1_1x.webp" alt="Resultado">
+                    </div>
+                    <div class="carousel-item"><img
+                            src="ASSETS/Imagens/Resultados/screenshot_2026_02_12_at_13_04_02_1_1x.webp" alt="Resultado">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <section class="section-testimonials">
+
+            <div class="testimonials-row" id="row-1">
+                <div class="testimonials-track" id="track-1">
+                    <!-- Testimonials will be injected here -->
+                </div>
+            </div>
+
+            <div class="testimonials-row" id="row-2">
+                <div class="testimonials-track" id="track-2">
+                    <!-- Testimonials will be injected here -->
+                </div>
+            </div>
+        </section>
+    </section>
+    <section class="section-features" id="criacao">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">O Poder de Criação<br>que Você Só Encontra<br>no <span>Gravyx</span></h2>
+                <p class="section-desc">Onde a inteligência artificial deixa de ser confusa e se torna uma extensão da
+                    sua mente criativa.</p>
+            </div>
+
+            <div class="features-grid">
+                <!-- Card 1 -->
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                    </div>
+                    <h3>Estruturado em Nodes</h3>
+                    <p>Organize sua criação com blocos inteligentes que conectam referência, direção criativa e geração
+                        final – tudo de forma visual e organizada.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Fluxos Reutilizáveis</h3>
+                    <p>Crie sistemas de identidade visual, estruturas de criativos e processos completos. Não se limite
+                        a imagens isoladas; construa um ecossistema visual.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                            </path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                    </div>
+                    <h3>Escala com o Node Gravity</h3>
+                    <p>Condense informações complexas, mantenha uma consistência visual impecável e produza em volume
+                        sem perder a direção estética.</p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path
+                                d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3>Criação com Método</h3>
+                    <p>Pare de improvisar com prompts soltos. Trabalhe com uma estrutura previsível, organizada e
+                        escalável para obter resultados consistentes.</p>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </div>
+                    <h3>Geração Text-to-Image</h3>
+                    <p>Transforme textos simples em imagens hiper-realistas e artísticas em segundos, explorando
+                        possibilidades infinitas.</p>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                            </polygon>
+                        </svg>
+                    </div>
+                    <h3>Controle Avançado de Estilos</h3>
+                    <p>Mantenha a mesma paleta de cores, iluminação e traços artísticos consistentes em centenas de
+                        gerações diferentes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-pricing" id="precos">
+        <div class="container">
+            <div class="pricing-header">
+                <h2>Escolha o <span class="accent-text">plano ideal</span><br>para você ou seu time</h2>
+                <p>Comece gratuitamente e escale conforme sua necessidade. <br>Todos os planos incluem acesso à trilha
+                    de
+                    aprendizado e suporte dedicado.</p>
+
+                <div class="pricing-toggle-wrap yearly" id="pricing-toggle">
+                    <span class="toggle-label" data-type="monthly">MENSAL</span>
+                    <div class="toggle-box">
+                        <div class="toggle-dot"></div>
+                    </div>
+                    <span class="toggle-label active" data-type="yearly">ANUAL</span>
+                    <span class="economy-badge">| Economia de 32%</span>
+                </div>
+            </div>
+
+            <div class="pricing-grid">
+                <!-- STARTER -->
+                <div class="pricing-card">
+                    <h3 class="card-title">STARTER</h3>
+                    <p class="card-subtitle">Para quem está começando a criar com IA</p>
+
+                    <div class="card-price-wrap">
+                        <span class="price-old" style="display: inline-block">R$79</span>
+                        <span class="price-value" data-monthly="79" data-yearly="49,7">49,7</span>
+                        <span class="price-period">/mês</span>
+                    </div>
+                    <p class="price-annual-info">Cobrado anualmente R$ 597/ano</p>
+
+                    <a href="#" class="btn-pricing secondary">
+                        Assinar Starter
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+
+                    <div class="payment-methods">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                    </div>
+
+                    <div class="feature-highlight-pill">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        1.000 Gerações/ano
+                    </div>
+
+                    <ul class="card-features">
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span>Apenas R$<span class="per-gen-value" data-monthly="0,99"
+                                    data-yearly="0,60">0,60</span> por Criação</span>
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Até 3 projetos ativos
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Acesso completo à biblioteca de referências
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Templates de fluxos Simples
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- PREMIUM -->
+                <div class="pricing-card popular">
+                    <div class="card-badge">MAIS POPULAR</div>
+                    <h3 class="card-title" style="color: var(--color-accent)">PREMIUM</h3>
+                    <p class="card-subtitle">Para criativos que buscam uso ilimitado e flexível</p>
+
+                    <div class="card-price-wrap">
+                        <span class="price-old" style="display: inline-block">R$167</span>
+                        <span class="price-value" data-monthly="167" data-yearly="116,5">116,5</span>
+                        <span class="price-period">/mês</span>
+                    </div>
+                    <p class="price-annual-info">Cobrado anualmente R$ 1.397/ano</p>
+
+                    <a href="#" class="btn-pricing primary">
+                        Assinar Premium
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+
+                    <div class="payment-methods">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                    </div>
+
+                    <div class="feature-highlight-pill" style="border-color: var(--color-accent)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        3.000 Gerações/ano
+                    </div>
+
+                    <ul class="card-features">
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span>Apenas R$<span class="per-gen-value" data-monthly="0,67"
+                                    data-yearly="0,47">0,47</span> por arte gerada</span>
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Projetos ilimitados
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Templates de fluxos Premiuns
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Acesso completo à biblioteca de referências
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Acesso antecipado a novas ferramentas
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ENTERPRISE -->
+                <div class="pricing-card enterprise">
+                    <div class="card-badge professional">PROFISSIONAL</div>
+                    <h3 class="card-title">ENTERPRISE</h3>
+                    <p class="card-subtitle">Para profissionais escalando sua produção de conteúdo</p>
+
+                    <div class="card-price-wrap">
+                        <span class="price-old" style="display: inline-block">R$347</span>
+                        <span class="price-value" data-monthly="347" data-yearly="249,7">249,7</span>
+                        <span class="price-period">/mês</span>
+                    </div>
+                    <p class="price-annual-info">Cobrado anualmente R$ 2.997/ano</p>
+
+                    <a href="#" class="btn-pricing primary">
+                        Acessar Enterprise
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+
+                    <div class="payment-methods">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                    </div>
+
+                    <div class="feature-highlight-pill">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        7.200 Gerações/ano
+                    </div>
+
+                    <ul class="card-features">
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span>Apenas R$<span class="per-gen-value" data-monthly="0,58"
+                                    data-yearly="0,42">0,42</span> por arte gerada</span>
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Projetos ilimitados
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Templates essenciais
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Acesso completo à biblioteca de referências
+                        </li>
+                        <li class="card-feature-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Acesso antecipado a novas ferramentas
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-faq-support" id="faq">
+        <div class="container">
+            <div class="faq-support-grid">
+                <!-- FAQ Column -->
+                <div class="faq-column">
+                    <div class="faq-card">
+                        <div class="faq-tag">
+                            <span>FAQ</span>
+                            <div class="faq-tag-icon">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="3">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="faq-header">
+                            <h2>Perguntas mais <span class="accent-text">Frequentes</span></h2>
+                        </div>
+
+                        <div class="faq-list">
+                            <!-- Item 1 -->
+                            <div class="faq-item">
+                                <div class="faq-question">
+                                    <h3>Preciso saber escrever prompts para usar o Gravyx?</h3>
+                                    <div class="faq-icon">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="faq-answer">
+                                    Não! O Gravyx foi desenhado para que você não precise ser um "engenheiro de
+                                    prompt". Nossa
+                                    interface estruturada em nodes e os templates prontos guiam sua criação.
+                                </div>
+                            </div>
+
+                            <!-- Item 2 -->
+                            <div class="faq-item">
+                                <div class="faq-question">
+                                    <h3>Para quantos projetos ou clientes consigo usar?</h3>
+                                    <div class="faq-icon">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="faq-answer">
+                                    Depende do seu plano. O plano Starter permite até 3 projetos ativos, enquanto os
+                                    planos
+                                    superiores oferecem projetos ilimitados para atender toda sua demanda de
+                                    clientes.
+                                </div>
+                            </div>
+
+                            <!-- Item 3 -->
+                            <div class="faq-item">
+                                <div class="faq-question">
+                                    <h3>Funciona para qual tipo de conteúdo visual?</h3>
+                                    <div class="faq-icon">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="faq-answer">
+                                    Praticamente tudo. Social media, flyers, fotos de produto, identidades visuais,
+                                    fotografias
+                                    realistas e artes conceituais.
+                                </div>
+                            </div>
+
+                            <!-- Item 4 -->
+                            <div class="faq-item">
+                                <div class="faq-question">
+                                    <h3>Em quanto tempo vejo resultado?</h3>
+                                    <div class="faq-icon">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="faq-answer">
+                                    Nos primeiros minutos! A plataforma é tão simples que você consegue gerar sua
+                                    primeira arte
+                                    de alta qualidade logo após acessar. Com a trilha de aprendizado, em poucos dias
+                                    você já
+                                    domina todas as ferramentas.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-footer">
+                            <div class="faq-footer-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                            </div>
+                            <p>Ainda Ficou com alguma Dúvida? <a href="#contato">Entre em Contato</a></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support Column -->
+                <div class="support-column" id="contato">
+                    <div class="support-card">
+                        <h2>Ainda tenho <span>dúvidas</span> sobre a ferramenta!</h2>
+                        <a href="#" class="btn-support-new">
+                            <span>FALAR COM O SUPORTE</span>
+                            <div class="whatsapp-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                                </svg>
+                            </div>
+                        </a>
+                        <p>Atendimento Rápido e Seguro!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-logo-col">
+                        <div class="footer-logo">
+                            <img src="ASSETS/LOGO.svg" alt="Gravyx">
+                        </div>
+                        <p class="footer-copy">Copyright 2026 Gravyx. <br> Todos os direitos reservados.</p>
+                    </div>
+
+                    <div class="footer-links-col">
+                        <h4>Legal</h4>
+                        <ul class="footer-links">
+                            <li><a href="#">Políticas de Privacidade</a></li>
+                            <li><a href="#">Termos de Uso</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-links-col">
+                        <h4>Conteúdo</h4>
+                        <ul class="footer-links">
+                            <li><a href="#">Treinamentos</a></li>
+                            <li><a href="#precos">Planos</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-links-col">
+                        <h4>Institucional</h4>
+                        <ul class="footer-links">
+                            <li><a href="#resultados">Depoimentos</a></li>
+                            <li><a href="#sobre">Sobre</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <p class="footer-disclaimer">
+                        ESTE SITE NÃO É DO FACEBOOK: Este site não faz parte do site do Facebook ou do Facebook Inc.
+                        Além disso, este site NÃO é endossado pelo Facebook de nenhuma maneira. FACEBOOK é uma marca
+                        comercial independente da FACEBOOK, Inc.
+                    </p>
+                </div>
+            </div>
+        </footer>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                // Hero Gallery Logic
+                const mainImg = document.getElementById('main-result-img');
+                const thumbs = document.querySelectorAll('.thumb-box');
+                let currentIndex = 0;
+                let autoPlayInterval;
+
+                const updateGallery = (index) => {
+                    thumbs.forEach(thumb => thumb.classList.remove('active'));
+                    thumbs[index].classList.add('active');
+                    mainImg.classList.add('loading');
+                    setTimeout(() => {
+                        mainImg.src = thumbs[index].getAttribute('data-src');
+                        setTimeout(() => {
+                            mainImg.classList.remove('loading');
+                        }, 50);
+                    }, 250);
+                    currentIndex = index;
+                };
+
+                const startAutoPlay = () => {
+                    autoPlayInterval = setInterval(() => {
+                        let nextIndex = (currentIndex + 1) % thumbs.length;
+                        updateGallery(nextIndex);
+                    }, 3500);
+                };
+
+                const resetAutoPlay = () => {
+                    clearInterval(autoPlayInterval);
+                    startAutoPlay();
+                };
+
+                thumbs.forEach((thumb, index) => {
+                    thumb.addEventListener('click', () => {
+                        if (currentIndex !== index) {
+                            updateGallery(index);
+                            resetAutoPlay();
+                        }
+                    });
+                });
+
+                startAutoPlay();
+
+                // Obedience Carousel Logic
+                const track = document.getElementById('obedience-carousel');
+                const items = Array.from(track.children);
+
+                // Clone items for seamless loop
+                items.forEach(item => {
+                    const clone = item.cloneNode(true);
+                    track.appendChild(clone);
+                });
+
+                let scrollPos = 0;
+                const speed = 0.8; // Speed of scroll
+
+                function animateCarousel() {
+                    scrollPos -= speed;
+
+                    // Use scrollWidth to support variable-width items
+                    // Since we duplicated content, half is the loop point
+                    const halfWidth = track.scrollWidth / 2;
+
+                    if (Math.abs(scrollPos) >= halfWidth) {
+                        scrollPos = 0;
+                    }
+                    track.style.transform = `translateX(${scrollPos}px)`;
+                    requestAnimationFrame(animateCarousel);
+                }
+
+                animateCarousel();
+
+                // Vídeo de fundo em autoplay loop (sem scroll scrub)
+
+                // Testimonials Loop Logic
+                const testimonialsData = [
+                    { name: "Renata Alves", text: "fiz 8 artes pro meu cliente em 20 min, ele achou q eu tinha uma equipe kkkk" },
+                    { name: "Thiago Costa", text: "testei tudo q é ferramenta de IA e nenhuma chegou perto dessa aqui" },
+                    { name: "Bruna Martins", text: "to usando há 3 dias e já faturei mais do que o mês inteiro passado com design" },
+                    { name: "Gabriel Lima", text: "a qualidade das imagens é absurda, parece coisa de estúdio profissional" },
+                    { name: "Fernanda Silva", text: "comecei a usar ontem e meu feed do instagram já mudou completamente" },
+                    { name: "Diego Moreira", text: "meu sócio não acreditou que fui eu que fiz kkk nunca mais volto pro canva" },
+                    { name: "Juliana Santos", text: "achei que ia ser complicado mas em 15 min já tava entregando arte pro cliente" },
+                    { name: "Rodrigo Pires", text: "dobrei o meu preço por arte e os clientes continuaram comprando, a qualidade justifica" },
+                    { name: "Marina Castro", text: "sou empreendedora e nunca soube mexer com design, agora faço minha própria arte e fica melhor do q pagando alguém" },
+                    { name: "Paula Lima", text: "mostrei pro meu marido uma arte que eu mesma fiz e ele perguntou se eu tinha contratado alguém kkk" },
+                    { name: "Karina Sousa", text: "peguei 3 clientes novos mostrando o portfólio que montei com o gravyx, sem experiência em design antes" },
+                    { name: "Carlos Oliveira", text: "meu chefe perguntou se a gente tinha contratado designer novo, eu falei q era eu mesmo kkkk" },
+                    { name: "Renata Souza", text: "carrossel que levava 2h pra fazer agora entrego em 20 min, mudou minha vida" }
+                ];
+
+                const createTestimonialPill = (item, index) => {
+                    const initials = item.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+                    return `
+                    <div class="testimonial-pill">
+                        <div class="testimonial-avatar initials-avatar">
+                            ${initials}
+                        </div>
+                        <div class="testimonial-content">
+                            <div class="testimonial-header">
+                                <span class="testimonial-name">${item.name}</span>
+                                <div class="testimonial-stars">★★★★★</div>
+                            </div>
+                            <div class="testimonial-text">${item.text}</div>
+                        </div>
+                    </div>
+                `;
+                };
+
+                const track1 = document.getElementById('track-1');
+                const track2 = document.getElementById('track-2');
+
+                // Split testimonials into two rows
+                const mid = Math.ceil(testimonialsData.length / 2);
+                const row1Data = testimonialsData.slice(0, mid);
+                const row2Data = testimonialsData.slice(mid);
+
+                // Populate and clone for infinite loop
+                const populateTrack = (track, data) => {
+                    const html = data.map((item, i) => createTestimonialPill(item, i)).join('');
+                    track.innerHTML = html + html; // Double content for seamless loop
+                };
+
+                populateTrack(track1, row1Data);
+                populateTrack(track2, row2Data);
+
+                let scrollPos1 = 0;
+                let scrollPos2 = 0;
+                const speed1 = 0.7;
+                const speed2 = 0.55;
+
+                function animateTestimonials() {
+                    scrollPos1 -= speed1;
+                    scrollPos2 -= speed2;
+
+                    const halfWidth1 = track1.offsetWidth / 2;
+                    const halfWidth2 = track2.offsetWidth / 2;
+
+                    if (Math.abs(scrollPos1) >= halfWidth1) scrollPos1 = 0;
+                    if (Math.abs(scrollPos2) >= halfWidth2) scrollPos2 = 0;
+
+                    track1.style.transform = `translateX(${scrollPos1}px)`;
+                    track2.style.transform = `translateX(${scrollPos2}px)`;
+
+                    requestAnimationFrame(animateTestimonials);
+                }
+
+                animateTestimonials();
+
+                // Pricing Toggle Logic
+                const pricingToggle = document.getElementById('pricing-toggle');
+                const priceValues = document.querySelectorAll('.price-value');
+                const toggleLabels = document.querySelectorAll('.toggle-label');
+
+                function hackerPrice(el, newVal) {
+                    const chars = '0123456789';
+                    const duration = 700;
+                    const steps = 30;
+                    const interval = duration / steps;
+                    let frame = 0;
+
+                    // Parse raw numbers (handle comma decimals)
+                    const parseNum = v => parseFloat(String(v).replace(',', '.')) || 0;
+                    const formatNum = (v, ref) => {
+                        const hasDecimal = String(ref).includes(',');
+                        if (hasDecimal) {
+                            const parts = String(ref).split(',');
+                            const decimals = parts[1] ? parts[1].length : 2;
+                            return v.toFixed(decimals).replace('.', ',');
+                        }
+                        return Math.round(v).toString();
+                    };
+
+                    const startVal = parseNum(el.textContent);
+                    const endVal = parseNum(newVal);
+
+                    const timer = setInterval(() => {
+                        frame++;
+                        const progress = frame / steps;
+                        const ease = 1 - Math.pow(1 - progress, 3);
+                        const current = startVal + (endVal - startVal) * ease;
+                        let display = formatNum(current, newVal);
+
+                        // Scramble last integer digit only
+                        const isFinishing = progress > 0.7;
+                        if (!isFinishing) {
+                            const parts = display.split(',');
+                            const intPart = parts[0];
+                            const scrambledLast = intPart.slice(0, -1) + chars[Math.floor(Math.random() * chars.length)];
+                            display = parts[1] !== undefined ? scrambledLast + ',' + parts[1] : scrambledLast;
+                        }
+
+                        el.textContent = display;
+
+                        if (frame >= steps) {
+                            clearInterval(timer);
+                            el.textContent = newVal;
+                        }
+                    }, interval);
+                }
+
+                if (pricingToggle) {
+                    pricingToggle.addEventListener('click', () => {
+                        const isYearly = pricingToggle.classList.toggle('yearly');
+
+                        toggleLabels.forEach(label => {
+                            label.classList.toggle('active',
+                                (isYearly && label.dataset.type === 'yearly') ||
+                                (!isYearly && label.dataset.type === 'monthly')
+                            );
+                        });
+
+                        priceValues.forEach(price => {
+                            const targetPrice = isYearly ? price.dataset.yearly : price.dataset.monthly;
+                            const card = price.closest('.pricing-card');
+                            const oldPrice = card.querySelector('.price-old');
+
+                            hackerPrice(price, targetPrice);
+
+                            if (oldPrice) {
+                                oldPrice.style.display = (!isYearly) ? 'none' : 'inline-block';
+                            }
+                        });
+
+                        // Update Per Generation Values
+                        const perGenValues = document.querySelectorAll('.per-gen-value');
+                        perGenValues.forEach(el => {
+                            const target = isYearly ? el.dataset.yearly : el.dataset.monthly;
+                            hackerPrice(el, target);
+                        });
+                    });
+                }
+
+                // FAQ Accordion Logic
+                const faqItems = document.querySelectorAll('.faq-item');
+                faqItems.forEach(item => {
+                    const question = item.querySelector('.faq-question');
+                    question.addEventListener('click', () => {
+                        const isActive = item.classList.contains('active');
+
+                        // Close all other items
+                        faqItems.forEach(otherItem => {
+                            if (otherItem !== item) {
+                                otherItem.classList.remove('active');
+                            }
+                        });
+
+                        // Toggle current item
+                        item.classList.toggle('active');
+                    });
+                });
+            });
+        </script>
+
+        <script>
+            // ── Hacker Counter Animation ──
+            const hackerChars = '0123456789';
+
+            function hackerCount(el) {
+                const target = parseInt(el.dataset.target, 10);
+                const prefix = el.dataset.prefix || '';
+                const suffix = el.dataset.suffix || '';
+                const duration = 1800;          // total ms
+                const steps = 60;            // animation frames
+                const interval = duration / steps;
+                let current = 0;
+                let frame = 0;
+
+                const timer = setInterval(() => {
+                    frame++;
+                    // Progress ratio (ease-out curve)
+                    const progress = frame / steps;
+                    const ease = 1 - Math.pow(1 - progress, 3);
+                    current = Math.round(ease * target);
+
+                    // Scramble: replace each digit with a random char
+                    const scrambles = Math.max(0, 3 - Math.floor(progress * 5));
+                    let display = String(current);
+                    let scrambled = '';
+                    for (let i = 0; i < display.length; i++) {
+                        if (i >= display.length - scrambles) {
+                            scrambled += hackerChars[Math.floor(Math.random() * hackerChars.length)];
+                        } else {
+                            scrambled += display[i];
+                        }
+                    }
+
+                    el.textContent = prefix + scrambled + suffix;
+
+                    if (frame >= steps) {
+                        clearInterval(timer);
+                        el.textContent = prefix + target + suffix;
+                    }
+                }, interval);
+            }
+
+            // Trigger on enter viewport
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        hackerCount(entry.target);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.3 });
+
+            document.querySelectorAll('.hacker-num').forEach(el => {
+                el.textContent = (el.dataset.prefix || '') + '0' + (el.dataset.suffix || '');
+                observer.observe(el);
+            });
+        </script>
+
+        <!-- ===== Custom Cursor Script (desktop only) ===== -->
+        <script>
+            (function () {
+                if (window.innerWidth < 769) return;
+                const ring = document.getElementById('cursor-ring');
+                const dot = document.getElementById('cursor-dot');
+                if (!ring || !dot) return;
+
+                let rafId;
+                let targetX = window.innerWidth / 2, targetY = window.innerHeight / 2;
+                let currentX = targetX, currentY = targetY;
+
+                const SEGMENTS = 18;
+                const segEls = [];
+                const segX = new Array(SEGMENTS).fill(targetX);
+                const segY = new Array(SEGMENTS).fill(targetY);
+                let sizeBoost = 0;
+
+                // Efeito Lanterna (Glow)
+                const glow = document.createElement('div');
+                glow.id = 'cursor-glow';
+                glow.style.cssText = [
+                    'pointer-events:none;',
+                    'position:fixed;',
+                    'top:0; left:0;',
+                    'z-index:9996;', // Abaixo do cursor principal
+                    'width:600px;',
+                    'height:600px;',
+                    'background:radial-gradient(circle, rgba(0,161,255,0.18) 0%, rgba(0,161,255,0.05) 30%, transparent 70%);',
+                    'border-radius:50%;',
+                    'transform:translate(-50%,-50%) scale(1);',
+                    'transition:transform 0.2s ease-out, background 0.3s;',
+                    'opacity:0;',
+                    'will-change:left, top, opacity, transform;'
+                ].join('');
+                document.body.appendChild(glow);
+
+                const createSegment = (i) => {
+                    const el = document.createElement('div');
+                    const baseSize = Math.max(4, 12 - i * 0.5);
+                    const opacity = Math.max(0.15, 0.9 - i * 0.04);
+                    el.style.cssText = [
+                        'pointer-events:none;',
+                        'position:fixed;',
+                        'top:0; left:0;',
+                        'z-index:9997;',
+                        `width:${baseSize}px;`,
+                        `height:${baseSize}px;`,
+                        'border-radius:9999px;',
+                        `background:rgba(0,161,255,${Math.min(0.95, 0.65 + 0.02 * (SEGMENTS - i))});`,
+                        `box-shadow:0 0 0 2px rgba(0,161,255,0.08),0 0 18px rgba(0,161,255,0.25),inset 0 0 6px rgba(255,255,255,0.06);`,
+                        `opacity:${opacity};`,
+                        'transition:opacity .2s;',
+                        'will-change:transform;'
+                    ].join('');
+                    document.body.appendChild(el);
+                    return el;
+                };
+
+                for (let i = 0; i < SEGMENTS; i++) segEls[i] = createSegment(i);
+
+                const updateSizes = () => {
+                    for (let i = 0; i < SEGMENTS; i++) {
+                        const size = Math.max(4, 12 - i * 0.5) + sizeBoost;
+                        segEls[i].style.width = size + 'px';
+                        segEls[i].style.height = size + 'px';
+                    }
+                };
+
+                const snap = (x, y) => {
+                    ring.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+                    dot.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+                    for (let i = 0; i < SEGMENTS; i++) {
+                        segX[i] = x; segY[i] = y;
+                        segEls[i].style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+                    }
+                    glow.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+                };
+
+                const animate = () => {
+                    currentX += (targetX - currentX) * 0.22;
+                    currentY += (targetY - currentY) * 0.22;
+                    ring.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+                    dot.style.transform = `translate3d( ${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
+
+                    segX[0] += (targetX - segX[0]) * 0.28;
+                    segY[0] += (targetY - segY[0]) * 0.28;
+                    for (let i = 1; i < SEGMENTS; i++) {
+                        segX[i] += (segX[i - 1] - segX[i]) * 0.28;
+                        segY[i] += (segY[i - 1] - segY[i]) * 0.28;
+                        segEls[i].style.transform = `translate3d(${segX[i]}px, ${segY[i]}px, 0) translate(-50%, -50%)`;
+                    }
+                    segEls[0].style.transform = `translate3d(${segX[0]}px, ${segY[0]}px, 0) translate(-50%, -50%)`;
+
+                    glow.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+
+                    rafId = requestAnimationFrame(animate);
+                };
+
+                const hide = () => {
+                    ring.style.opacity = '0'; dot.style.opacity = '0';
+                    glow.style.opacity = '0'; // Esconde luz
+                    segEls.forEach(el => el.style.opacity = '0');
+                };
+                const show = () => {
+                    ring.style.opacity = '.9'; dot.style.opacity = '.9';
+                    glow.style.opacity = '1'; // Mostra luz
+                    for (let i = 0; i < SEGMENTS; i++)
+                        segEls[i].style.opacity = Math.max(0.15, 0.9 - i * 0.04);
+                };
+                const enlarge = () => {
+                    ring.style.width = '44px'; ring.style.height = '44px';
+                    ring.style.borderColor = 'rgba(211,227,255,1)';
+                    ring.style.boxShadow = '0 0 20px rgba(0,161,255,0.8), inset 0 0 15px rgba(255,255,255,0.5)';
+                    sizeBoost = 2; updateSizes();
+                };
+                const resetCursor = () => {
+                    ring.style.width = '28px'; ring.style.height = '28px';
+                    ring.style.borderColor = 'rgba(0,161,255,0.85)';
+                    ring.style.boxShadow = '0 0 15px rgba(0,161,255,0.6), inset 0 0 10px rgba(0,161,255,0.4)';
+                    sizeBoost = 0; updateSizes();
+                };
+
+                snap(targetX, targetY);
+                show();
+                updateSizes();
+                rafId = requestAnimationFrame(animate);
+
+                window.addEventListener('mousemove', e => { targetX = e.clientX; targetY = e.clientY; }, { passive: true });
+                window.addEventListener('mouseenter', show);
+                window.addEventListener('mouseleave', hide);
+                window.addEventListener('mousedown', () => ring.style.transform = 'translate(-50%,-50%) scale(0.88)');
+                window.addEventListener('mouseup', () => ring.style.transform = 'translate(-50%,-50%) scale(1)');
+
+                document.addEventListener('visibilitychange', () => {
+                    document.hidden ? cancelAnimationFrame(rafId) : (rafId = requestAnimationFrame(animate));
+                });
+
+                // hover em links e botões
+                const addHover = () => {
+                    document.querySelectorAll('a, button, [role="button"]').forEach(el => {
+                        el.addEventListener('mouseenter', enlarge);
+                        el.addEventListener('mouseleave', resetCursor);
+                    });
+                };
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', addHover);
+                } else {
+                    addHover();
+                }
+            })();
+        </script>
+
+        <!-- ===== Scroll Fade+Blur bidirecional ===== -->
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                let lastScrollY = window.scrollY;
+
+                // Seletores dos elementos a animar
+                const selector = [
+                    'section h1',
+                    'section h2',
+                    'section h3',
+                    'section p',
+                    'section img:not(#bg-video):not(.avatar)',
+                    '.stat-item',
+                    '.carousel-item',
+                    '.testimonial-pill',
+                    '.node-card',
+                    '.result-card',
+                    '.thumb-box',
+                    '.faq-item',
+                    '.support-card',
+                    '.pricing-card',
+                    '.feature-card',
+                    '.btn-primary',
+                    '.cta-button',
+                    'section > .container > .grid',
+                    'section > .container > .flex'
+                ].join(', ');
+
+                const elements = [];
+                document.querySelectorAll(selector).forEach(el => {
+                    if (el.closest('.no-scroll-fade')) return;
+                    el.classList.add('sf');
+                    elements.push(el);
+                });
+
+                // Atraso escalonado por ordem no DOM
+                elements.forEach((el, i) => {
+                    el.style.transitionDelay = `${Math.min(i % 4 * 0.07, 0.21)}s`;
+                });
+
+                const observer = new IntersectionObserver((entries) => {
+                    const scrollingDown = window.scrollY >= lastScrollY;
+
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            // Elemento entrando na viewport
+                            entry.target.classList.remove('sf-out-top');
+                            entry.target.classList.add('sf-in');
+                        } else {
+                            // Elemento saindo da viewport
+                            entry.target.classList.remove('sf-in');
+                            if (!scrollingDown) {
+                                // Scroll para cima: elemento sumiu pelo bottom → fade out normal (translateY para baixo)
+                                entry.target.classList.remove('sf-out-top');
+                            } else {
+                                // Scroll para baixo: elemento sumiu pelo topo → fade out para cima
+                                entry.target.classList.add('sf-out-top');
+                            }
+                        }
+                    });
+
+                    lastScrollY = window.scrollY;
+
+                }, {
+                    threshold: [0, 0.12],
+                    rootMargin: '0px 0px -40px 0px'
+                });
+
+                elements.forEach(el => observer.observe(el));
+
+                // Atualiza direção do scroll
+                window.addEventListener('scroll', () => {
+                    lastScrollY = window.scrollY;
+                }, { passive: true });
+            });
+        </script>
+
+        <script>
+            // Mobile hamburger menu toggle
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const navLinks = document.getElementById('topnav-links');
+            if (menuBtn && navLinks) {
+                menuBtn.addEventListener('click', function () {
+                    menuBtn.classList.toggle('open');
+                    navLinks.classList.toggle('open');
+                });
+                // Close menu when a link is clicked
+                navLinks.querySelectorAll('a').forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        menuBtn.classList.remove('open');
+                        navLinks.classList.remove('open');
+                    });
+                });
+            }
+        </script>
+
+</body>
+
+</html>
